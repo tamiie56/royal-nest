@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { X } from 'lucide-react'
-import { useHotel } from '../context/HotelContext'
+import { isWeekend, useHotel } from '../context/HotelContext'
+import { day } from '../data/mock'
 import type { PayMethod, RoomStatus } from '../types'
 
 export const tone: Record<RoomStatus, string> = {
@@ -23,21 +24,24 @@ export default function RoomModal({ roomId, onClose }: { roomId: string; onClose
   const booking = h.bookings.find(b => b.roomId === roomId && b.status === 'ACTIVE')
   const guest = h.guests.find(g => g.id === booking?.guestId)
   const bill = booking && h.balance(booking)
+  const cat = h.categories.find(c => c.name === room.category)
+  const rate = (isWeekend(day()) ? cat?.weekendPrice : cat?.price) ?? room.rate
   const desk = h.role !== 'Housekeeping'
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" className="max-h-[90vh] w-full max-w-md space-y-3 overflow-y-auto rounded-xl bg-white p-5" onClick={e => e.stopPropagation()}>
         <div className="flex justify-between">
-          <div><h3 className="font-brand text-2xl text-navy">Room {room.number}</h3><p className="text-sm text-slate-500">{room.category}, ৳{room.rate}/night, {room.status.toLowerCase()}</p></div>
+          <div><h3 className="font-brand text-2xl text-navy">Room {room.number}</h3><p className="text-sm text-slate-500">{room.category}, ৳{rate}/night, {room.status.toLowerCase()}</p></div>
           <button aria-label="Close" onClick={onClose}><X /></button>
         </div>
 
         {room.status === 'AVAILABLE' && desk && (
           <form className="space-y-2" onSubmit={e => {
             const v = values(e)
-            h.checkIn(roomId, { name: v.name.trim(), phone: v.phone, nid: v.nid }, Number(v.nights), Number(v.advance), v.method as PayMethod)
+            setError(h.checkIn(roomId, { name: v.name.trim(), phone: v.phone, nid: v.nid }, Number(v.nights), Number(v.advance), v.method as PayMethod))
           }}>
+            {error && <p className="text-sm text-red-600">{error}</p>}
             <input name="name" required placeholder="Guest name" className="input" />
             <input name="phone" required pattern="01[3-9][0-9]{8}" title="11-digit BD mobile number" placeholder="Mobile (01XXXXXXXXX)" className="input" />
             <input name="nid" required placeholder="NID or passport number" className="input" />
@@ -53,6 +57,7 @@ export default function RoomModal({ roomId, onClose }: { roomId: string; onClose
             <p className="text-sm"><b>{guest?.name}</b>, {guest?.phone}<br />{booking.checkIn} to {booking.checkOut} ({bill.nights} night{bill.nights > 1 ? 's' : ''})</p>
             {desk && <>
               <ul className="text-sm">{h.folio.filter(f => f.bookingId === booking.id).map(f => <li key={f.id} className="flex justify-between"><span>{f.description}</span><span>৳{f.amount}</span></li>)}</ul>
+              {!!cat?.extraBed && <button className="text-sm font-semibold text-navy underline" onClick={() => h.addCharge(booking.id, 'Extra bed', cat.extraBed)}>Add extra bed (৳{cat.extraBed})</button>}
               <p className="rounded-md bg-slate-100 p-3 text-sm">Total ৳{bill.total}, paid ৳{bill.paid}, <b>due ৳{bill.due}</b></p>
               <form className="flex gap-2" onSubmit={e => { const v = values(e); h.addCharge(booking.id, v.desc, Number(v.amount)) }}>
                 <input name="desc" required placeholder="Charge (food, laundry)" className="input" />

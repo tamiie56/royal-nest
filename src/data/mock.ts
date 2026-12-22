@@ -1,13 +1,16 @@
-import type { HotelData, Room, RoomCategory, RoomStatus } from '../types'
+import type { Category, HotelData, Room, RoomStatus } from '../types'
 
 export const day = (offset = 0) => {
   const d = new Date()
   d.setDate(d.getDate() + offset)
   return d.toLocaleDateString('en-CA')
 }
-const rates: Record<RoomCategory, number> = { 'Single Non-AC': 1200, 'Double AC': 2500, 'Couple Deluxe': 3500, 'Family Suite': 5500 }
-const cats: RoomCategory[] = ['Single Non-AC', 'Single Non-AC', 'Double AC', 'Couple Deluxe', 'Family Suite']
+const rates: Record<string, number> = { 'Single Non-AC': 1200, 'Double AC': 2500, 'Couple Deluxe': 3500, 'Family Suite': 5500 }
+const cats: string[] = ['Single Non-AC', 'Single Non-AC', 'Double AC', 'Couple Deluxe', 'Family Suite']
 const special: Record<string, RoomStatus> = { '102': 'OCCUPIED', '104': 'DIRTY', '201': 'OCCUPIED', '203': 'OCCUPIED', '205': 'MAINTENANCE', '302': 'DIRTY', '304': 'OCCUPIED' }
+
+const categories: Category[] = Object.entries(rates).map(([name, price], i) => ({ id: `c${i}`, name, price, weekendPrice: price + 300, extraBed: 500, maxAdults: [1, 2, 2, 4][i], maxChildren: [0, 1, 1, 2][i] }))
+const floors = [1, 2, 3].map(id => ({ id, name: `Floor ${id}` }))
 
 export function seed(): HotelData {
   const rooms: Room[] = [1, 2, 3].flatMap(floor => cats.map((category, i) => {
@@ -21,7 +24,7 @@ export function seed(): HotelData {
     { room: '304', name: 'Farzana Akter', phone: '01615-889900', from: 0, to: 1, paid: 3500 },
   ]
   return {
-    rooms,
+    floors, categories, rooms,
     guests: stays.map((s, i) => ({ id: `g${i}`, name: s.name, phone: s.phone, nid: `19902691${i}45678` })),
     bookings: stays.map((s, i) => ({ id: `b${i}`, roomId: s.room, guestId: `g${i}`, checkIn: day(s.from), checkOut: day(s.to), rate: rooms.find(r => r.id === s.room)!.rate, status: 'ACTIVE' })),
     folio: [{ id: 'f1', bookingId: 'b2', description: 'Dinner (kacchi, 2 plates)', amount: 700, date: day(-1) }],

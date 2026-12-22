@@ -4,7 +4,7 @@ import { day } from '../data/mock'
 import RoomModal, { tone } from '../components/RoomModal'
 
 export default function Dashboard() {
-  const { rooms, bookings, payments, guests, role } = useHotel()
+  const { floors, rooms, bookings, payments, guests, role } = useHotel()
   const [selected, setSelected] = useState<string | null>(null)
   const count = (s: string) => rooms.filter(r => r.status === s).length
   const kpis: [string, string | number][] = [
@@ -12,7 +12,7 @@ export default function Dashboard() {
     ["Today's check-outs", bookings.filter(b => b.checkedOutOn === day()).length],
     ['Due to check out', bookings.filter(b => b.status === 'ACTIVE' && b.checkOut <= day()).length],
     ['Available', count('AVAILABLE')], ['Occupied', count('OCCUPIED')], ['Dirty', count('DIRTY')], ['Maintenance', count('MAINTENANCE')],
-    ['Occupancy', `${Math.round((count('OCCUPIED') / rooms.length) * 100)}%`],
+    ['Occupancy', `${Math.round((count('OCCUPIED') / (rooms.length || 1)) * 100)}%`],
   ]
   if (role === 'Owner' || role === 'Manager')
     kpis.push(["Today's collection", `৳${payments.filter(p => p.date === day()).reduce((s, p) => s + p.amount, 0).toLocaleString('en-IN')}`])
@@ -28,9 +28,9 @@ export default function Dashboard() {
           </div>
         ))}
       </div>
-      {[3, 2, 1].map(floor => (
+      {[...floors].reverse().map(({ id: floor, name }) => (
         <section key={floor}>
-          <h2 className="mb-2 font-brand text-xl">Floor {floor}</h2>
+          <h2 className="mb-2 font-brand text-xl">{name}</h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {rooms.filter(r => r.floor === floor).map(r => (
               <button key={r.id} onClick={() => setSelected(r.id)} className={`rounded-lg border-t-8 p-3 text-left hover:shadow-md ${tone[r.status]}`}>

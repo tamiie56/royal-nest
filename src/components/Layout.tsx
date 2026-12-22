@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { BarChart3, BedDouble, Brush, CalendarCheck, Crown, LayoutDashboard, Menu, PanelLeft, Wallet } from 'lucide-react'
+import { BarChart3, BedDouble, Brush, CalendarCheck, Crown, LayoutDashboard, Menu, PanelLeft, Users, Wallet } from 'lucide-react'
 import { useHotel } from '../context/HotelContext'
 import type { Role } from '../types'
 
@@ -9,6 +9,7 @@ const nav = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, roles: all },
   { to: '/bookings', label: 'Bookings', icon: CalendarCheck, roles: all.slice(0, 3) },
   { to: '/rooms', label: 'Rooms', icon: BedDouble, roles: all },
+  { to: '/guests', label: 'Guests', icon: Users, roles: all.slice(0, 3) },
   { to: '/housekeeping', label: 'Housekeeping', icon: Brush, roles: all },
   { to: '/accounts', label: 'Accounts', icon: Wallet, roles: all.slice(0, 2) },
   { to: '/reports', label: 'Reports', icon: BarChart3, roles: all.slice(0, 1) },

@@ -1,10 +1,11 @@
 export type Role = 'Owner' | 'Manager' | 'Receptionist' | 'Housekeeping'
 export type RoomStatus = 'AVAILABLE' | 'OCCUPIED' | 'DIRTY' | 'MAINTENANCE'
-export type RoomCategory = 'Single Non-AC' | 'Double AC' | 'Couple Deluxe' | 'Family Suite'
+export interface Floor { id: number; name: string }
+export interface Category { id: string; name: string; price: number; weekendPrice: number; extraBed: number; maxAdults: number; maxChildren: number }
 export type PayMethod = 'Cash' | 'bKash' | 'Nagad' | 'Card'
-export interface Room { id: string; number: string; floor: number; category: RoomCategory; rate: number; status: RoomStatus }
-export interface Guest { id: string; name: string; phone: string; nid: string; address?: string }
-export interface Booking { id: string; roomId: string; guestId: string; checkIn: string; checkOut: string; rate: number; status: 'ACTIVE' | 'CHECKED_OUT'; checkedOutOn?: string }
+export interface Room { id: string; number: string; floor: number; category: string; rate: number; status: RoomStatus; amenities?: string[] }
+export interface Guest { id: string; name: string; phone: string; nid: string; address?: string; fatherName?: string; foreign?: boolean; passport?: string; visa?: string; nationality?: string; photo?: string; nidFront?: string; nidBack?: string; vip?: boolean; blacklisted?: boolean }
+export interface Booking { id: string; roomId: string; guestId: string; checkIn: string; checkOut: string; rate: number; weekendRate?: number; status: 'ACTIVE' | 'CHECKED_OUT'; checkedOutOn?: string }
 export interface FolioItem { id: string; bookingId: string; description: string; amount: number; date: string }
 export interface Payment { id: string; bookingId: string; amount: number; method: PayMethod; date: string }
 export interface Expense { id: string; category: string; amount: number; date: string; note?: string }
@@ -13,6 +14,6 @@ export interface LostFoundItem { id: string; roomId: string; item: string; found
 export interface Shift { id: string; staff: string; role: Role; start: string; end?: string; openingCash: number }
 export interface AuditLog { id: string; at: string; role: Role; action: string }
 export interface HotelData {
-  rooms: Room[]; guests: Guest[]; bookings: Booking[]; folio: FolioItem[]; payments: Payment[]; expenses: Expense[]
+  floors: Floor[]; categories: Category[]; rooms: Room[]; guests: Guest[]; bookings: Booking[]; folio: FolioItem[]; payments: Payment[]; expenses: Expense[]
   tickets: MaintenanceTicket[]; lostFound: LostFoundItem[]; shifts: Shift[]; audit: AuditLog[]
 }
