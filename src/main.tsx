@@ -19,10 +19,19 @@ import Expenses from './pages/Expenses'
 import Shifts from './pages/Shifts'
 import Reports from './pages/Reports'
 import HotelSettings from './pages/HotelSettings'
+import Website from './site/Website'
+import BookPage from './site/BookPage'
 import './index.css'
 
+// The admin panel keeps its own routes under /admin
+const admin = /^\/admin(\/|$)/.test(location.pathname)
+
 createRoot(document.getElementById('root')!).render(
-  <React.StrictMode><HotelProvider><BrowserRouter><Routes>
+  <React.StrictMode><HotelProvider><BrowserRouter basename={admin ? '/admin' : '/'}>{!admin ? <Routes>
+    <Route path="/" element={<Website />} />
+    <Route path="book" element={<BookPage />} />
+    <Route path="*" element={<Website />} />
+  </Routes> : <Routes>
     <Route path="print/:format/:id" element={<PrintBill />} />
     <Route element={<Layout />}>
       <Route index element={<Dashboard />} />
@@ -42,5 +51,5 @@ createRoot(document.getElementById('root')!).render(
       <Route path="settings" element={<HotelSettings />} />
       <Route path="*" element={<p className="text-slate-500">This module arrives in a later part.</p>} />
     </Route>
-  </Routes></BrowserRouter></HotelProvider></React.StrictMode>,
+  </Routes>}</BrowserRouter></HotelProvider></React.StrictMode>,
 )

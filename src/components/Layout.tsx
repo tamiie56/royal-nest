@@ -49,6 +49,7 @@ export default function Layout() {
           <button aria-label="Open menu" className="md:hidden" onClick={() => setOpen(true)}><Menu /></button>
           <button aria-label="Collapse sidebar" className="hidden md:block" onClick={() => setMini(!mini)}><PanelLeft /></button>
           <div className="ml-auto flex items-center gap-3">
+            <a href="/" className="text-xs underline">View website</a>
             {role === 'Owner' && <button className="text-xs text-slate-500 underline" onClick={() => confirm('Reset all demo data?') && reset()}>Reset data</button>}
             <select aria-label="Role" className="input !w-auto" value={role} onChange={e => setRole(e.target.value as Role)}>
               {all.map(r => <option key={r}>{r}</option>)}

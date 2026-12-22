@@ -28,6 +28,13 @@ function useStore() {
   }, [data])
   useEffect(() => { localStorage.setItem(KEY + '-role', role) }, [role])
 
+  // Keeps an open admin tab in step with bookings made in another tab
+  useEffect(() => {
+    const sync = (e: StorageEvent) => { if (e.key === KEY) setData(load()) }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [])
+
   const commit = (action: string, fn: (d: HotelData) => Partial<HotelData>) =>
     setData(d => ({ ...d, ...fn(d), audit: [{ id: uid(), at: new Date().toISOString(), role, action }, ...d.audit] }))
   const rooms = (d: HotelData, id: string, status: RoomStatus) => d.rooms.map(r => (r.id === id ? { ...r, status } : r))
@@ -131,11 +138,11 @@ function useStore() {
     flagGuest(g: Guest, flag: 'vip' | 'blacklisted') {
       commit(`${g[flag] ? 'Removed' : 'Set'} ${flag}: ${g.name}`, d => ({ guests: d.guests.map(x => (x.id === g.id ? { ...x, [flag]: !x[flag] } : x)) }))
     },
-    addReservation(r: Omit<Reservation, 'id'>) {
+    addReservation(r: Omit<Reservation, 'id'> & { id?: string }) {
       if (r.checkIn < day() || r.checkOut <= r.checkIn) return 'Check-in cannot be in the past, and check-out must be after it.'
       if (data.guests.some(g => g.blacklisted && g.phone === r.phone)) return 'This phone number belongs to a blacklisted guest.'
       if (conflict(r.roomId, r.checkIn, r.checkOut)) return 'Double booking: this room is already taken for some of these dates.'
-      commit(`Reserve room ${num(r.roomId)} for ${r.name}`, d => ({ reservations: [...d.reservations, { ...r, id: uid() }] }))
+      commit(`Reserve room ${num(r.roomId)} for ${r.name}`, d => ({ reservations: [...d.reservations, { ...r, id: r.id ?? uid() }] }))
       return ''
     },
     setResStatus(id: string, status: ResStatus, refund?: number, note?: string) {
