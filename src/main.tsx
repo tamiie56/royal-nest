@@ -1,0 +1,16 @@
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { HotelProvider } from './context/HotelContext'
+import Layout from './components/Layout'
+import Dashboard from './pages/Dashboard'
+import './index.css'
+
+createRoot(document.getElementById('root')!).render(
+  <React.StrictMode><HotelProvider><BrowserRouter><Routes>
+    <Route element={<Layout />}>
+      <Route index element={<Dashboard />} />
+      <Route path="*" element={<p className="text-slate-500">This module arrives in a later part.</p>} />
+    </Route>
+  </Routes></BrowserRouter></HotelProvider></React.StrictMode>,
+)

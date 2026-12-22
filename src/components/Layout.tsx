@@ -1,0 +1,53 @@
+import { useState } from 'react'
+import { NavLink, Outlet } from 'react-router-dom'
+import { BarChart3, BedDouble, Brush, CalendarCheck, Crown, LayoutDashboard, Menu, PanelLeft, Wallet } from 'lucide-react'
+import { useHotel } from '../context/HotelContext'
+import type { Role } from '../types'
+
+const all: Role[] = ['Owner', 'Manager', 'Receptionist', 'Housekeeping']
+const nav = [
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, roles: all },
+  { to: '/bookings', label: 'Bookings', icon: CalendarCheck, roles: all.slice(0, 3) },
+  { to: '/rooms', label: 'Rooms', icon: BedDouble, roles: all },
+  { to: '/housekeeping', label: 'Housekeeping', icon: Brush, roles: all },
+  { to: '/accounts', label: 'Accounts', icon: Wallet, roles: all.slice(0, 2) },
+  { to: '/reports', label: 'Reports', icon: BarChart3, roles: all.slice(0, 1) },
+]
+
+export default function Layout() {
+  const { role, setRole, reset } = useHotel()
+  const [mini, setMini] = useState(false)
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="flex min-h-screen bg-slate-100 font-sans text-slate-800">
+      {open && <div className="fixed inset-0 z-20 bg-black/40 md:hidden" onClick={() => setOpen(false)} />}
+      <aside className={`fixed inset-y-0 left-0 z-30 w-60 shrink-0 bg-navy text-slate-300 transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0 ${open ? '' : '-translate-x-full'} ${mini ? 'md:w-16' : ''}`}>
+        <div className="flex h-16 items-center gap-3 border-b border-brass/30 px-5 text-brass">
+          <Crown className="shrink-0" size={24} />
+          <span className={`font-brand text-2xl ${mini ? 'md:hidden' : ''}`}>Royal Nest</span>
+        </div>
+        <nav className="space-y-1 p-3">
+          {nav.filter(n => n.roles.includes(role)).map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to} end title={label} onClick={() => setOpen(false)}
+              className={({ isActive }) => `flex items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold ${isActive ? 'bg-brass text-navy' : 'hover:bg-white/10'}`}>
+              <Icon size={18} className="shrink-0" /><span className={mini ? 'md:hidden' : ''}>{label}</span>
+            </NavLink>
+          ))}
+        </nav>
+      </aside>
+      <div className="min-w-0 flex-1">
+        <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b bg-white px-4">
+          <button aria-label="Open menu" className="md:hidden" onClick={() => setOpen(true)}><Menu /></button>
+          <button aria-label="Collapse sidebar" className="hidden md:block" onClick={() => setMini(!mini)}><PanelLeft /></button>
+          <div className="ml-auto flex items-center gap-3">
+            {role === 'Owner' && <button className="text-xs text-slate-500 underline" onClick={() => confirm('Reset all demo data?') && reset()}>Reset data</button>}
+            <select aria-label="Role" className="input !w-auto" value={role} onChange={e => setRole(e.target.value as Role)}>
+              {all.map(r => <option key={r}>{r}</option>)}
+            </select>
+          </div>
+        </header>
+        <main className="p-4 md:p-6"><Outlet /></main>
+      </div>
+    </div>
+  )
+}

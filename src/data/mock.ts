@@ -1,0 +1,35 @@
+import type { HotelData, Room, RoomCategory, RoomStatus } from '../types'
+
+export const day = (offset = 0) => {
+  const d = new Date()
+  d.setDate(d.getDate() + offset)
+  return d.toLocaleDateString('en-CA')
+}
+const rates: Record<RoomCategory, number> = { 'Single Non-AC': 1200, 'Double AC': 2500, 'Couple Deluxe': 3500, 'Family Suite': 5500 }
+const cats: RoomCategory[] = ['Single Non-AC', 'Single Non-AC', 'Double AC', 'Couple Deluxe', 'Family Suite']
+const special: Record<string, RoomStatus> = { '102': 'OCCUPIED', '104': 'DIRTY', '201': 'OCCUPIED', '203': 'OCCUPIED', '205': 'MAINTENANCE', '302': 'DIRTY', '304': 'OCCUPIED' }
+
+export function seed(): HotelData {
+  const rooms: Room[] = [1, 2, 3].flatMap(floor => cats.map((category, i) => {
+    const number = `${floor}0${i + 1}`
+    return { id: number, number, floor, category, rate: rates[category], status: special[number] ?? 'AVAILABLE' }
+  }))
+  const stays = [
+    { room: '102', name: 'Md. Rakibul Hasan', phone: '01712-345678', from: -1, to: 0, paid: 1200 },
+    { room: '201', name: 'Nusrat Jahan', phone: '01819-223344', from: 0, to: 2, paid: 2000 },
+    { room: '203', name: 'Tanvir Ahmed', phone: '01911-556677', from: -2, to: 1, paid: 5000 },
+    { room: '304', name: 'Farzana Akter', phone: '01615-889900', from: 0, to: 1, paid: 3500 },
+  ]
+  return {
+    rooms,
+    guests: stays.map((s, i) => ({ id: `g${i}`, name: s.name, phone: s.phone, nid: `19902691${i}45678` })),
+    bookings: stays.map((s, i) => ({ id: `b${i}`, roomId: s.room, guestId: `g${i}`, checkIn: day(s.from), checkOut: day(s.to), rate: rooms.find(r => r.id === s.room)!.rate, status: 'ACTIVE' })),
+    folio: [{ id: 'f1', bookingId: 'b2', description: 'Dinner (kacchi, 2 plates)', amount: 700, date: day(-1) }],
+    payments: stays.map((s, i) => ({ id: `p${i}`, bookingId: `b${i}`, amount: s.paid, method: i % 2 ? 'bKash' : 'Cash', date: day(s.from) })),
+    expenses: [{ id: 'e1', category: 'Laundry', amount: 850, date: day() }],
+    tickets: [{ id: 't1', roomId: '205', issue: 'AC not cooling', status: 'OPEN', date: day(-1) }],
+    lostFound: [{ id: 'l1', roomId: '104', item: 'Phone charger', foundOn: day(), returned: false }],
+    shifts: [{ id: 's1', staff: 'Sabbir', role: 'Receptionist', start: `${day()}T08:00`, openingCash: 5000 }],
+    audit: [],
+  }
+}
