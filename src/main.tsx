@@ -21,6 +21,7 @@ import Reports from './pages/Reports'
 import HotelSettings from './pages/HotelSettings'
 import Website from './site/Website'
 import BookPage from './site/BookPage'
+import AuthPage from './site/AuthPage'
 import './index.css'
 
 // The admin panel keeps its own routes under /admin
@@ -30,6 +31,8 @@ createRoot(document.getElementById('root')!).render(
   <React.StrictMode><HotelProvider><BrowserRouter basename={admin ? '/admin' : '/'}>{!admin ? <Routes>
     <Route path="/" element={<Website />} />
     <Route path="book" element={<BookPage />} />
+    <Route path="signin" element={<AuthPage key="in" mode="signin" />} />
+    <Route path="signup" element={<AuthPage key="up" mode="signup" />} />
     <Route path="*" element={<Website />} />
   </Routes> : <Routes>
     <Route path="print/:format/:id" element={<PrintBill />} />

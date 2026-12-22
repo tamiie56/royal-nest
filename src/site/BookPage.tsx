@@ -3,13 +3,15 @@ import { useSearchParams } from 'react-router-dom'
 import { isWeekend, uid, useHotel } from '../context/HotelContext'
 import { day } from '../data/mock'
 import { nextDay } from '../components/ReservationModal'
+import { getUser } from './auth'
 import Shell, { useCategories } from './shared'
 
 export default function BookPage() {
   const h = useHotel()
   const cats = useCategories()
   const p = useSearchParams()[0]
-  const [f, setF] = useState({ name: '', phone: '', email: '', request: '', category: p.get('category') ?? '', checkIn: p.get('in') || day(), checkOut: p.get('out') || day(1), adults: p.get('a') || '2', children: p.get('c') || '0' })
+  const user = getUser()
+  const [f, setF] = useState({ name: user?.name ?? '', phone: user?.phone ?? '', email: user?.email ?? '', request: '', category: p.get('category') ?? '', checkIn: p.get('in') || day(), checkOut: p.get('out') || day(1), adults: p.get('a') || '2', children: p.get('c') || '0' })
   const [error, setError] = useState('')
   const [done, setDone] = useState<{ ref: string; summary: string } | null>(null)
   const valid = f.checkIn >= day() && f.checkOut > f.checkIn

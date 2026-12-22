@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Crown, Menu } from 'lucide-react'
+import { getUser, signOut } from './auth'
 import { useHotel } from '../context/HotelContext'
 
 // Placeholder photos: replace with the hotel's own pictures
@@ -18,6 +19,7 @@ export function useCategories() {
 export default function Shell({ children }: { children: ReactNode }) {
   const { settings } = useHotel()
   const [open, setOpen] = useState(false)
+  const user = getUser()
   return (
     <div className="bg-slate-50 font-sans text-slate-800">
       <header className="sticky top-0 z-30 bg-navy text-white">
@@ -27,13 +29,17 @@ export default function Shell({ children }: { children: ReactNode }) {
           <div onClick={() => setOpen(false)} className={`${open ? 'flex' : 'hidden'} order-last w-full flex-col gap-3 text-sm md:order-none md:flex md:w-auto md:flex-row`}>
             {['Home', 'Rooms', 'Amenities', 'Gallery', 'Contact'].map(x => <a key={x} href={`/#${x.toLowerCase()}`} className="hover:text-brass">{x}</a>)}
           </div>
+          {user ? (
+            <span className="flex gap-3 text-sm">Hi, {user.name.split(' ')[0]}<button className="underline" onClick={() => { signOut(); location.assign('/') }}>Sign out</button></span>
+          ) : (
+            <span className="flex gap-2 text-sm"><a href="/signin" className="px-2 py-2 hover:text-brass">Sign in</a><a href="/signup" className="rounded-md border border-brass px-3 py-2 text-brass">Sign up</a></span>
+          )}
           <a href="/book" className="rounded-md bg-brass px-4 py-2 text-sm font-extrabold text-navy">Book Now</a>
         </nav>
       </header>
       {children}
       <footer className="flex flex-wrap justify-between gap-3 bg-navy px-6 py-8 text-sm text-slate-400">
         <span>© {new Date().getFullYear()} {settings.name}</span>
-        <a href="/admin" className="underline">Staff login</a>
       </footer>
     </div>
   )
