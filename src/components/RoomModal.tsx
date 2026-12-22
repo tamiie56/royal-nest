@@ -1,26 +1,15 @@
-import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { isWeekend, useHotel } from '../context/HotelContext'
 import { day } from '../data/mock'
-import type { PayMethod, RoomStatus } from '../types'
+import type { RoomStatus } from '../types'
 
 export const tone: Record<RoomStatus, string> = {
   AVAILABLE: 'border-green-500 bg-green-50', OCCUPIED: 'border-red-500 bg-red-50',
   DIRTY: 'border-yellow-400 bg-yellow-50', MAINTENANCE: 'border-gray-500 bg-gray-200',
 }
-const methods: PayMethod[] = ['Cash', 'bKash', 'Nagad', 'Card']
-const values = (e: FormEvent<HTMLFormElement>) => {
-  e.preventDefault()
-  const v = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>
-  e.currentTarget.reset()
-  return v
-}
-const Method = () => <select name="method" className="input">{methods.map(m => <option key={m}>{m}</option>)}</select>
-
 export default function RoomModal({ roomId, onClose }: { roomId: string; onClose: () => void }) {
   const h = useHotel()
-  const [error, setError] = useState('')
   const room = h.rooms.find(r => r.id === roomId)!
   const booking = h.bookings.find(b => b.roomId === roomId && b.status === 'ACTIVE')
   const guest = h.guests.find(g => g.id === booking?.guestId)
@@ -43,20 +32,8 @@ export default function RoomModal({ roomId, onClose }: { roomId: string; onClose
           <>
             <p className="text-sm"><b>{guest?.name}</b>, {guest?.phone}<br />{booking.checkIn} to {booking.checkOut} ({bill.nights} night{bill.nights > 1 ? 's' : ''})</p>
             {desk && <>
-              <ul className="text-sm">{h.folio.filter(f => f.bookingId === booking.id).map(f => <li key={f.id} className="flex justify-between"><span>{f.description}</span><span>৳{f.amount}</span></li>)}</ul>
-              {!!cat?.extraBed && <button className="text-sm font-semibold text-navy underline" onClick={() => h.addCharge(booking.id, 'Extra bed', cat.extraBed)}>Add extra bed (৳{cat.extraBed})</button>}
-              <p className="rounded-md bg-slate-100 p-3 text-sm">Total ৳{bill.total}, paid ৳{bill.paid}, <b>due ৳{bill.due}</b>{!!booking.deposit && <><br />Refund the ৳{booking.deposit} security deposit at check-out.</>}</p>
-              <form className="flex gap-2" onSubmit={e => { const v = values(e); h.addCharge(booking.id, v.desc, Number(v.amount)) }}>
-                <input name="desc" required placeholder="Charge (food, laundry)" className="input" />
-                <input name="amount" type="number" min="1" required placeholder="৳" className="input !w-24" />
-                <button className="btn">Add</button>
-              </form>
-              <form className="flex gap-2" onSubmit={e => { const v = values(e); setError(''); h.addPayment(booking.id, Number(v.amount), v.method as PayMethod) }}>
-                <input name="amount" type="number" min="1" required placeholder="Payment ৳" className="input" />
-                <Method /><button className="btn">Pay</button>
-              </form>
-              <button className="btn w-full !bg-red-600" onClick={() => bill.due > 0 ? setError(`Collect the ৳${bill.due} due before check-out.`) : h.checkOut(booking)}>Check out</button>
-              {error && <p className="text-sm text-red-600">{error}</p>}
+              <p className="rounded-md bg-slate-100 p-3 text-sm">Total ৳{bill.total}, paid ৳{bill.paid}, <b>due ৳{bill.due}</b></p>
+              <Link className="btn block text-center" to={`/billing/${booking.id}`}>Folio, payment and check-out</Link>
             </>}
           </>
         )}

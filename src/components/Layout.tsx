@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { BarChart3, BedDouble, Brush, CalendarCheck, ClipboardList, CalendarDays, Crown, DoorOpen, LayoutDashboard, Menu, PanelLeft, Users, Wallet } from 'lucide-react'
+import { BarChart3, BedDouble, Brush, CalendarCheck, ClipboardList, CalendarDays, Crown, FileText, Receipt, DoorOpen, LayoutDashboard, Menu, PanelLeft, Users, Wallet } from 'lucide-react'
 import { useHotel } from '../context/HotelContext'
 import type { Role } from '../types'
 
@@ -11,6 +11,8 @@ const nav = [
   { to: '/front-desk/active', label: 'Active stays', icon: DoorOpen, roles: all.slice(0, 3) },
   { to: '/bookings', label: 'Reservations', icon: ClipboardList, roles: all.slice(0, 3) },
   { to: '/bookings/calendar', label: 'Calendar', icon: CalendarDays, roles: all.slice(0, 3) },
+  { to: '/billing', label: 'Billing', icon: Receipt, roles: all.slice(0, 3) },
+  { to: '/register', label: 'Guest register', icon: FileText, roles: all.slice(0, 3) },
   { to: '/rooms', label: 'Rooms', icon: BedDouble, roles: all },
   { to: '/guests', label: 'Guests', icon: Users, roles: all.slice(0, 3) },
   { to: '/housekeeping', label: 'Housekeeping', icon: Brush, roles: all },
@@ -25,7 +27,7 @@ export default function Layout() {
   return (
     <div className="flex min-h-screen bg-slate-100 font-sans text-slate-800">
       {open && <div className="fixed inset-0 z-20 bg-black/40 md:hidden" onClick={() => setOpen(false)} />}
-      <aside className={`fixed inset-y-0 left-0 z-30 w-60 shrink-0 bg-navy text-slate-300 transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0 ${open ? '' : '-translate-x-full'} ${mini ? 'md:w-16' : ''}`}>
+      <aside className={`print:hidden fixed inset-y-0 left-0 z-30 w-60 shrink-0 bg-navy text-slate-300 transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0 ${open ? '' : '-translate-x-full'} ${mini ? 'md:w-16' : ''}`}>
         <div className="flex h-16 items-center gap-3 border-b border-brass/30 px-5 text-brass">
           <Crown className="shrink-0" size={24} />
           <span className={`font-brand text-2xl ${mini ? 'md:hidden' : ''}`}>Royal Nest</span>
@@ -40,7 +42,7 @@ export default function Layout() {
         </nav>
       </aside>
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b bg-white px-4">
+        <header className="print:hidden sticky top-0 z-10 flex h-16 items-center gap-3 border-b bg-white px-4">
           <button aria-label="Open menu" className="md:hidden" onClick={() => setOpen(true)}><Menu /></button>
           <button aria-label="Collapse sidebar" className="hidden md:block" onClick={() => setMini(!mini)}><PanelLeft /></button>
           <div className="ml-auto flex items-center gap-3">
@@ -50,7 +52,7 @@ export default function Layout() {
             </select>
           </div>
         </header>
-        <main className="p-4 md:p-6"><Outlet /></main>
+        <main className="p-4 md:p-6 print:p-0"><Outlet /></main>
       </div>
     </div>
   )

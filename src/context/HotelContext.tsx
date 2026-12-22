@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { day, seed } from '../data/mock'
-import type { Booking, Category, Floor, Guest, HotelData, PayMethod, Role, Reservation, ResStatus, Room, RoomStatus, Source } from '../types'
+import type { Discount, Booking, Category, Floor, Guest, HotelData, PayMethod, Role, Reservation, ResStatus, Room, RoomStatus, Source } from '../types'
 
 const KEY = 'royal-nest-v1'
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -10,6 +10,7 @@ const sameId = (g: Guest, id: string) => [g.nid, g.passport].some(x => x && x.to
 const stayCost = (from: string, nights: number, rate: number, weekend = rate) =>
   Array.from({ length: nights }, (_, i) => (isWeekend(new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)) ? weekend : rate)).reduce((a, b) => a + b, 0)
 const nightsBetween = (a: string, b: string) => Math.max(1, Math.round((Date.parse(b) - Date.parse(a)) / 864e5))
+export const VAT_RATE = 15
 export const holds = (r: Reservation) => r.status === 'Confirmed' || r.status === 'Tentative'
 export interface CheckInInput { roomIds: string[]; guest: Guest; extras: { name: string; nid: string }[]; checkOut: string; source: Source; advance: number; method: PayMethod; deposit: number; reservationId?: string }
 const load = (): HotelData => {
@@ -33,13 +34,18 @@ function useStore() {
   const rooms = (d: HotelData, id: string, status: RoomStatus) => d.rooms.map(r => (r.id === id ? { ...r, status } : r))
 
   const balance = (b: Booking) => {
-    const end = b.checkedOutOn ?? b.checkOut
+    const end = b.billTo ?? b.checkedOutOn ?? (b.checkOut > day() ? b.checkOut : day())
     const nights = nightsBetween(b.checkIn, end)
     const stay = stayCost(b.checkIn, nights, b.rate, b.weekendRate)
     const extras = data.folio.filter(f => f.bookingId === b.id).reduce((s, f) => s + f.amount, 0)
     const paid = data.payments.filter(p => p.bookingId === b.id).reduce((s, p) => s + p.amount, 0)
-    const total = stay + extras
-    return { nights, extras, total, paid, due: total - paid }
+    const subtotal = stay + extras
+    const d = b.discount
+    const discount = d ? Math.min(subtotal, d.type === 'percent' ? Math.round((subtotal * d.value) / 100) : d.value) : 0
+    const net = subtotal - discount
+    const vat = Math.round((net * VAT_RATE) / (b.vatExclusive ? 100 : 100 + VAT_RATE))
+    const total = b.vatExclusive ? net + vat : net
+    return { nights, stay, extras, subtotal, discount, vat, total, paid, due: total - paid }
   }
 
   const conflict = (roomId: string, from: string, to: string, skipBooking = '', skipRes = '') =>
@@ -141,11 +147,16 @@ function useStore() {
     addPayment(bookingId: string, amount: number, method: PayMethod) {
       commit(`Payment ৳${amount} (${method})`, d => ({ payments: [...d.payments, { id: uid(), bookingId, amount, method, date: day() }] }))
     },
-    checkOut(b: Booking) {
-      commit(`Check-out room ${b.roomId}`, d => ({
+    checkOut(b: Booking, early: boolean, company: string) {
+      const billTo = early || b.checkOut < day() ? day() : b.checkOut
+      commit(`Check-out room ${num(b.roomId)}${company ? `, credit to ${company}` : ''}`, d => ({
         rooms: rooms(d, b.roomId, 'DIRTY'),
-        bookings: d.bookings.map(x => (x.id === b.id ? { ...x, status: 'CHECKED_OUT', checkedOutOn: day() } : x)),
+        bookings: d.bookings.map(x => (x.id === b.id ? { ...x, status: 'CHECKED_OUT', checkedOutOn: day(), billTo, credit: company || undefined } : x)),
       }))
+    },
+    setBill(b: Booking, change: { discount?: Discount; vatExclusive?: boolean }) {
+      const note = 'discount' in change ? (change.discount ? `Discount ${change.discount.value}${change.discount.type === 'percent' ? '%' : ' BDT'}: ${change.discount.reason}` : 'Discount removed') : `VAT ${change.vatExclusive ? 'exclusive' : 'inclusive'}`
+      commit(`Room ${num(b.roomId)}: ${note}`, d => ({ bookings: d.bookings.map(x => (x.id === b.id ? { ...x, ...change } : x)) }))
     },
     setRoomStatus(roomId: string, status: RoomStatus) {
       commit(`Room ${roomId} set to ${status}`, d => ({

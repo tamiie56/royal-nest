@@ -2,10 +2,11 @@ export type Role = 'Owner' | 'Manager' | 'Receptionist' | 'Housekeeping'
 export type RoomStatus = 'AVAILABLE' | 'OCCUPIED' | 'DIRTY' | 'MAINTENANCE'
 export interface Floor { id: number; name: string }
 export interface Category { id: string; name: string; price: number; weekendPrice: number; extraBed: number; maxAdults: number; maxChildren: number }
-export type PayMethod = 'Cash' | 'bKash' | 'Nagad' | 'Card'
+export type PayMethod = 'Cash' | 'bKash' | 'Nagad' | 'Card' | 'Bank'
+export interface Discount { type: 'fixed' | 'percent'; value: number; reason: string }
 export interface Room { id: string; number: string; floor: number; category: string; rate: number; status: RoomStatus; amenities?: string[] }
 export interface Guest { id: string; name: string; phone: string; nid: string; address?: string; fatherName?: string; foreign?: boolean; passport?: string; visa?: string; nationality?: string; photo?: string; nidFront?: string; nidBack?: string; vip?: boolean; blacklisted?: boolean }
-export interface Booking { id: string; roomId: string; guestId: string; checkIn: string; checkOut: string; rate: number; weekendRate?: number; status: 'ACTIVE' | 'CHECKED_OUT'; checkedOutOn?: string; groupId?: string; source?: Source; deposit?: number; extraGuests?: { name: string; nid: string }[] }
+export interface Booking { id: string; roomId: string; guestId: string; checkIn: string; checkOut: string; rate: number; weekendRate?: number; status: 'ACTIVE' | 'CHECKED_OUT'; checkedOutOn?: string; billTo?: string; discount?: Discount; vatExclusive?: boolean; credit?: string; groupId?: string; source?: Source; deposit?: number; extraGuests?: { name: string; nid: string }[] }
 export type Source = 'Walk-in' | 'Phone' | 'Facebook' | 'Website' | 'OTA'
 export type ResStatus = 'Tentative' | 'Confirmed' | 'Cancelled' | 'No-Show'
 export interface Reservation { status: ResStatus; advance?: number; refund?: number; note?: string; id: string; roomId: string; name: string; phone: string; checkIn: string; checkOut: string; source: Source }

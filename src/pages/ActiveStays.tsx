@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import Modal from '../components/Modal'
 import { useHotel } from '../context/HotelContext'
 import { day } from '../data/mock'
@@ -29,6 +29,7 @@ export default function ActiveStays() {
             <p className="text-slate-500">{b.checkIn} to {b.checkOut}, {b.source ?? 'Walk-in'}. Due ৳{bill.due}, deposit ৳{b.deposit ?? 0}
               {!!b.extraGuests?.length && `. With ${b.extraGuests.map(x => x.name).join(', ')}`}</p>
             <div className="flex flex-wrap gap-2">
+              <Link className="btn" to={`/billing/${b.id}`}>Folio and check-out</Link>
               <button className="btn" onClick={() => open('transfer', b.id)}>Room transfer</button>
               <button className="btn" onClick={() => open('extend', b.id)}>Extend stay</button>
               {['Early check-in fee', 'Late check-out fee'].map(label => (
