@@ -26,7 +26,7 @@ export default function Register() {
   return (
     <div className="space-y-3">
       <style>{'@page { size: A4 landscape; margin: 10mm }'}</style>
-      <h1 className="font-brand text-3xl text-navy">Royal Nest guest register, {day()}</h1>
+      <h1 className="font-brand text-3xl text-navy">{h.settings.name} guest register, {day()}</h1>
       <div className="flex gap-2 print:hidden"><button className="btn" onClick={() => window.print()}>Print</button><button className="btn" onClick={download}>Export CSV</button></div>
       <div className="overflow-x-auto bg-white">
         <table className="w-full border text-left text-xs">

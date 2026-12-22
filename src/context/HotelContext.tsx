@@ -3,20 +3,19 @@ import { day, seed } from '../data/mock'
 import type { Discount, Booking, Category, Floor, Guest, HotelData, PayMethod, Role, Reservation, ResStatus, Room, RoomStatus, Source } from '../types'
 
 const KEY = 'royal-nest-v1'
-const uid = () => Math.random().toString(36).slice(2, 10)
+export const uid = () => Math.random().toString(36).slice(2, 10)
 // Friday and Saturday are the weekend in Bangladesh
 export const isWeekend = (date: string) => [5, 6].includes(new Date(date + 'T00:00:00Z').getUTCDay())
 const sameId = (g: Guest, id: string) => [g.nid, g.passport].some(x => x && x.toLowerCase() === id.trim().toLowerCase())
 const stayCost = (from: string, nights: number, rate: number, weekend = rate) =>
   Array.from({ length: nights }, (_, i) => (isWeekend(new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)) ? weekend : rate)).reduce((a, b) => a + b, 0)
 const nightsBetween = (a: string, b: string) => Math.max(1, Math.round((Date.parse(b) - Date.parse(a)) / 864e5))
-export const VAT_RATE = 15
 export const holds = (r: Reservation) => r.status === 'Confirmed' || r.status === 'Tentative'
 export interface CheckInInput { roomIds: string[]; guest: Guest; extras: { name: string; nid: string }[]; checkOut: string; source: Source; advance: number; method: PayMethod; deposit: number; reservationId?: string }
 const load = (): HotelData => {
   try { const s = localStorage.getItem(KEY); if (s) {
       const d: HotelData = { ...seed(), ...JSON.parse(s) }
-      return { ...d, reservations: d.reservations.map(r => ({ ...r, status: r.status ?? 'Confirmed' })) }
+      return { ...d, bookings: d.bookings.map(b => (b.status === 'CHECKED_OUT' ? { ...b, vatRate: b.vatRate ?? 15 } : b)), reservations: d.reservations.map(r => ({ ...r, status: r.status ?? 'Confirmed' })) }
     } } catch { /* use seed */ }
   return seed()
 }
@@ -43,9 +42,10 @@ function useStore() {
     const d = b.discount
     const discount = d ? Math.min(subtotal, d.type === 'percent' ? Math.round((subtotal * d.value) / 100) : d.value) : 0
     const net = subtotal - discount
-    const vat = Math.round((net * VAT_RATE) / (b.vatExclusive ? 100 : 100 + VAT_RATE))
+    const vatRate = b.vatRate ?? data.settings.vat
+    const vat = Math.round((net * vatRate) / (b.vatExclusive ? 100 : 100 + vatRate))
     const total = b.vatExclusive ? net + vat : net
-    return { nights, stay, extras, subtotal, discount, vat, total, paid, due: total - paid }
+    return { nights, stay, extras, subtotal, discount, vat, total, paid, due: total - paid, vatRate }
   }
 
   const conflict = (roomId: string, from: string, to: string, skipBooking = '', skipRes = '') =>
@@ -54,7 +54,7 @@ function useStore() {
   const num = (id: string) => data.rooms.find(r => r.id === id)?.number ?? id
 
   return {
-    ...data, role, setRole, balance, conflict,
+    ...data, commit, role, setRole, balance, conflict,
     checkIn(x: CheckInInput) {
       const known = x.guest.id ? data.guests.find(g => g.id === x.guest.id) : data.guests.find(g => sameId(g, x.guest.nid))
       const banned = known?.blacklisted ? known : data.guests.find(g => g.blacklisted && x.extras.some(e => e.nid && sameId(g, e.nid)))
@@ -68,7 +68,7 @@ function useStore() {
       const made = x.roomIds.map((roomId, i) => {
         const room = data.rooms.find(r => r.id === roomId)!
         const cat = data.categories.find(k => k.name === room.category)
-        const b: Booking = { id: uid(), roomId, guestId, groupId, source: x.source, checkIn: day(), checkOut: x.checkOut, rate: cat?.price ?? room.rate, weekendRate: cat?.weekendPrice, status: 'ACTIVE', deposit: i ? 0 : x.deposit, extraGuests: i ? [] : x.extras.filter(e => e.name) }
+        const b: Booking = { id: uid(), roomId, guestId, groupId, source: x.source, checkIn: day(), checkOut: x.checkOut, rate: cat?.price ?? room.rate, weekendRate: cat?.weekendPrice, status: 'ACTIVE', deposit: i ? 0 : x.deposit, depositMethod: x.method, depositAt: new Date().toISOString(), extraGuests: i ? [] : x.extras.filter(e => e.name) }
         // Split the advance room by room; any surplus stays on the last room
         const paid = i === x.roomIds.length - 1 ? left : Math.min(left, stayCost(day(), nightsBetween(day(), x.checkOut), b.rate, b.weekendRate))
         left -= paid
@@ -78,7 +78,7 @@ function useStore() {
         rooms: d.rooms.map(r => (x.roomIds.includes(r.id) ? { ...r, status: 'OCCUPIED' } : r)),
         guests: known ? d.guests : [...d.guests, { ...x.guest, id: guestId }],
         bookings: [...d.bookings, ...made.map(m => m.b)],
-        payments: [...d.payments, ...made.filter(m => m.paid > 0).map(m => ({ id: uid(), bookingId: m.b.id, amount: m.paid, method: x.method, date: day() }))],
+        payments: [...d.payments, ...made.filter(m => m.paid > 0).map(m => ({ id: uid(), bookingId: m.b.id, amount: m.paid, method: x.method, date: day(), at: new Date().toISOString() }))],
         reservations: d.reservations.filter(r => r.id !== x.reservationId),
       }))
       return ''
@@ -145,13 +145,13 @@ function useStore() {
       commit(`Charge ৳${amount}: ${description}`, d => ({ folio: [...d.folio, { id: uid(), bookingId, description, amount, date: day() }] }))
     },
     addPayment(bookingId: string, amount: number, method: PayMethod) {
-      commit(`Payment ৳${amount} (${method})`, d => ({ payments: [...d.payments, { id: uid(), bookingId, amount, method, date: day() }] }))
+      commit(`Payment ৳${amount} (${method})`, d => ({ payments: [...d.payments, { id: uid(), bookingId, amount, method, date: day(), at: new Date().toISOString() }] }))
     },
     checkOut(b: Booking, early: boolean, company: string) {
       const billTo = early || b.checkOut < day() ? day() : b.checkOut
       commit(`Check-out room ${num(b.roomId)}${company ? `, credit to ${company}` : ''}`, d => ({
         rooms: rooms(d, b.roomId, 'DIRTY'),
-        bookings: d.bookings.map(x => (x.id === b.id ? { ...x, status: 'CHECKED_OUT', checkedOutOn: day(), billTo, credit: company || undefined } : x)),
+        bookings: d.bookings.map(x => (x.id === b.id ? { ...x, status: 'CHECKED_OUT', checkedOutOn: day(), outAt: new Date().toISOString(), vatRate: data.settings.vat, billTo, credit: company || undefined } : x)),
       }))
     },
     setBill(b: Booking, change: { discount?: Discount; vatExclusive?: boolean }) {
@@ -159,9 +159,9 @@ function useStore() {
       commit(`Room ${num(b.roomId)}: ${note}`, d => ({ bookings: d.bookings.map(x => (x.id === b.id ? { ...x, ...change } : x)) }))
     },
     setRoomStatus(roomId: string, status: RoomStatus) {
-      commit(`Room ${roomId} set to ${status}`, d => ({
+      commit(`Room ${num(roomId)} set to ${status}`, d => ({
         rooms: rooms(d, roomId, status),
-        tickets: status === 'AVAILABLE' ? d.tickets.map(t => (t.roomId === roomId ? { ...t, status: 'RESOLVED' } : t)) : d.tickets,
+        tickets: status === 'AVAILABLE' && d.rooms.find(r => r.id === roomId)?.status === 'MAINTENANCE' ? d.tickets.map(t => (t.roomId === roomId ? { ...t, status: 'RESOLVED' } : t)) : d.tickets,
       }))
     },
     reset: () => setData(seed()),

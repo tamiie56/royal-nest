@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { BarChart3, BedDouble, Brush, CalendarCheck, ClipboardList, CalendarDays, Crown, FileText, Receipt, DoorOpen, LayoutDashboard, Menu, PanelLeft, Users, Wallet } from 'lucide-react'
+import { BarChart3, BedDouble, Brush, CalendarCheck, ClipboardList, CalendarDays, Clock, Crown, Settings, Wrench, FileText, Receipt, DoorOpen, LayoutDashboard, Menu, PanelLeft, Users, Wallet } from 'lucide-react'
 import { useHotel } from '../context/HotelContext'
 import type { Role } from '../types'
 
@@ -16,12 +16,15 @@ const nav = [
   { to: '/rooms', label: 'Rooms', icon: BedDouble, roles: all },
   { to: '/guests', label: 'Guests', icon: Users, roles: all.slice(0, 3) },
   { to: '/housekeeping', label: 'Housekeeping', icon: Brush, roles: all },
-  { to: '/accounts', label: 'Accounts', icon: Wallet, roles: all.slice(0, 2) },
-  { to: '/reports', label: 'Reports', icon: BarChart3, roles: all.slice(0, 1) },
+  { to: '/maintenance', label: 'Maintenance', icon: Wrench, roles: all },
+  { to: '/expenses', label: 'Expenses', icon: Wallet, roles: all.slice(0, 3) },
+  { to: '/shifts', label: 'Shifts', icon: Clock, roles: all.slice(0, 3) },
+  { to: '/reports', label: 'Reports', icon: BarChart3, roles: all.slice(0, 2) },
+  { to: '/settings', label: 'Settings', icon: Settings, roles: all.slice(0, 2) },
 ]
 
 export default function Layout() {
-  const { role, setRole, reset } = useHotel()
+  const { role, setRole, reset, settings } = useHotel()
   const [mini, setMini] = useState(false)
   const [open, setOpen] = useState(false)
   return (
@@ -29,10 +32,10 @@ export default function Layout() {
       {open && <div className="fixed inset-0 z-20 bg-black/40 md:hidden" onClick={() => setOpen(false)} />}
       <aside className={`print:hidden fixed inset-y-0 left-0 z-30 w-60 shrink-0 bg-navy text-slate-300 transition-transform md:sticky md:top-0 md:h-screen md:translate-x-0 ${open ? '' : '-translate-x-full'} ${mini ? 'md:w-16' : ''}`}>
         <div className="flex h-16 items-center gap-3 border-b border-brass/30 px-5 text-brass">
-          <Crown className="shrink-0" size={24} />
-          <span className={`font-brand text-2xl ${mini ? 'md:hidden' : ''}`}>Royal Nest</span>
+          {settings.logo ? <img src={settings.logo} alt="" className="h-7 w-7 shrink-0 object-contain" /> : <Crown className="shrink-0" size={24} />}
+          <span className={`font-brand text-2xl ${mini ? 'md:hidden' : ''}`}>{settings.name}</span>
         </div>
-        <nav className="space-y-1 p-3">
+        <nav className="h-[calc(100vh-4rem)] space-y-1 overflow-y-auto p-3">
           {nav.filter(n => n.roles.includes(role)).map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} end title={label} onClick={() => setOpen(false)}
               className={({ isActive }) => `flex items-center gap-3 rounded-md px-3 py-2 text-sm font-semibold ${isActive ? 'bg-brass text-navy' : 'hover:bg-white/10'}`}>

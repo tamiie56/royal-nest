@@ -25,6 +25,7 @@ export function seed(): HotelData {
   ]
   return {
     floors, categories, rooms,
+    settings: { name: 'Royal Nest', logo: '', address: '', phone: '', checkInTime: '12:00', checkOutTime: '11:00', vat: 15, footer: 'A valid NID or passport is required. Guests are responsible for damage to hotel property.' },
     reservations: [
       { id: 'v1', roomId: '303', name: 'Sadia Islam', phone: '01722-110022', checkIn: day(), checkOut: day(2), source: 'Facebook', status: 'Confirmed', advance: 1000 },
       { id: 'v2', roomId: '201', name: 'Imran Kabir', phone: '01833-445566', checkIn: day(3), checkOut: day(5), source: 'Phone', status: 'Confirmed' },

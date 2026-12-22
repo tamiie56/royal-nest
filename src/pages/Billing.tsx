@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import Modal from '../components/Modal'
-import { useHotel, VAT_RATE } from '../context/HotelContext'
+import { useHotel } from '../context/HotelContext'
 import { day } from '../data/mock'
 import type { Discount, PayMethod } from '../types'
 
@@ -50,7 +50,7 @@ export default function Billing() {
         {row(`Room rent, ${bill.nights} night${bill.nights > 1 ? 's' : ''}`, bill.stay)}
         {h.folio.filter(f => f.bookingId === b.id).map(f => <div key={f.id}>{row(f.description, f.amount)}</div>)}
         {bill.discount > 0 && row(`Discount (${b.discount!.reason})`, -bill.discount)}
-        {row(`VAT ${VAT_RATE}% ${b.vatExclusive ? 'added' : 'included'}`, bill.vat)}
+        {row(`VAT ${bill.vatRate}% ${b.vatExclusive ? 'added' : 'included'}`, bill.vat)}
         {row('Total', bill.total, true)}
         {h.payments.filter(p => p.bookingId === b.id).map(p => <div key={p.id}>{row(`Paid by ${p.method}, ${p.date}`, p.amount)}</div>)}
         {row(bill.due < 0 ? 'Refund to guest' : 'Due balance', Math.abs(bill.due), true)}
