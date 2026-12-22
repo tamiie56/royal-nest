@@ -26,8 +26,9 @@ export function seed(): HotelData {
   return {
     floors, categories, rooms,
     reservations: [
-      { id: 'v1', roomId: '303', name: 'Sadia Islam', phone: '01722-110022', checkIn: day(), checkOut: day(2), source: 'Facebook' },
-      { id: 'v2', roomId: '201', name: 'Imran Kabir', phone: '01833-445566', checkIn: day(3), checkOut: day(5), source: 'Phone' },
+      { id: 'v1', roomId: '303', name: 'Sadia Islam', phone: '01722-110022', checkIn: day(), checkOut: day(2), source: 'Facebook', status: 'Confirmed', advance: 1000 },
+      { id: 'v2', roomId: '201', name: 'Imran Kabir', phone: '01833-445566', checkIn: day(3), checkOut: day(5), source: 'Phone', status: 'Confirmed' },
+      { id: 'v3', roomId: '105', name: 'Rafiq Uddin', phone: '01555-778899', checkIn: day(4), checkOut: day(6), source: 'Website', status: 'Tentative' },
     ],
     guests: stays.map((s, i) => ({ id: `g${i}`, name: s.name, phone: s.phone, nid: `19902691${i}45678` })),
     bookings: stays.map((s, i) => ({ id: `b${i}`, roomId: s.room, guestId: `g${i}`, checkIn: day(s.from), checkOut: day(s.to), rate: rooms.find(r => r.id === s.room)!.rate, status: 'ACTIVE' })),

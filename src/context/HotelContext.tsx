@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { day, seed } from '../data/mock'
-import type { Booking, Category, Floor, Guest, HotelData, PayMethod, Role, Room, RoomStatus, Source } from '../types'
+import type { Booking, Category, Floor, Guest, HotelData, PayMethod, Role, Reservation, ResStatus, Room, RoomStatus, Source } from '../types'
 
 const KEY = 'royal-nest-v1'
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -10,9 +10,13 @@ const sameId = (g: Guest, id: string) => [g.nid, g.passport].some(x => x && x.to
 const stayCost = (from: string, nights: number, rate: number, weekend = rate) =>
   Array.from({ length: nights }, (_, i) => (isWeekend(new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)) ? weekend : rate)).reduce((a, b) => a + b, 0)
 const nightsBetween = (a: string, b: string) => Math.max(1, Math.round((Date.parse(b) - Date.parse(a)) / 864e5))
+export const holds = (r: Reservation) => r.status === 'Confirmed' || r.status === 'Tentative'
 export interface CheckInInput { roomIds: string[]; guest: Guest; extras: { name: string; nid: string }[]; checkOut: string; source: Source; advance: number; method: PayMethod; deposit: number; reservationId?: string }
 const load = (): HotelData => {
-  try { const s = localStorage.getItem(KEY); if (s) return { ...seed(), ...JSON.parse(s) } } catch { /* use seed */ }
+  try { const s = localStorage.getItem(KEY); if (s) {
+      const d: HotelData = { ...seed(), ...JSON.parse(s) }
+      return { ...d, reservations: d.reservations.map(r => ({ ...r, status: r.status ?? 'Confirmed' })) }
+    } } catch { /* use seed */ }
   return seed()
 }
 
@@ -39,7 +43,7 @@ function useStore() {
   }
 
   const conflict = (roomId: string, from: string, to: string, skipBooking = '', skipRes = '') =>
-    data.reservations.some(r => r.id !== skipRes && r.roomId === roomId && r.checkIn < to && r.checkOut > from) ||
+    data.reservations.some(r => holds(r) && r.id !== skipRes && r.roomId === roomId && r.checkIn < to && r.checkOut > from) ||
     data.bookings.some(b => b.id !== skipBooking && b.status === 'ACTIVE' && b.roomId === roomId && b.checkIn < to && b.checkOut > from)
   const num = (id: string) => data.rooms.find(r => r.id === id)?.number ?? id
 
@@ -120,6 +124,16 @@ function useStore() {
     },
     flagGuest(g: Guest, flag: 'vip' | 'blacklisted') {
       commit(`${g[flag] ? 'Removed' : 'Set'} ${flag}: ${g.name}`, d => ({ guests: d.guests.map(x => (x.id === g.id ? { ...x, [flag]: !x[flag] } : x)) }))
+    },
+    addReservation(r: Omit<Reservation, 'id'>) {
+      if (r.checkIn < day() || r.checkOut <= r.checkIn) return 'Check-in cannot be in the past, and check-out must be after it.'
+      if (data.guests.some(g => g.blacklisted && g.phone === r.phone)) return 'This phone number belongs to a blacklisted guest.'
+      if (conflict(r.roomId, r.checkIn, r.checkOut)) return 'Double booking: this room is already taken for some of these dates.'
+      commit(`Reserve room ${num(r.roomId)} for ${r.name}`, d => ({ reservations: [...d.reservations, { ...r, id: uid() }] }))
+      return ''
+    },
+    setResStatus(id: string, status: ResStatus, refund?: number, note?: string) {
+      commit(`Reservation ${status}${refund ? `, refund ৳${refund}` : ''}`, d => ({ reservations: d.reservations.map(r => (r.id === id ? { ...r, status, refund, note } : r)) }))
     },
     addCharge(bookingId: string, description: string, amount: number) {
       commit(`Charge ৳${amount}: ${description}`, d => ({ folio: [...d.folio, { id: uid(), bookingId, description, amount, date: day() }] }))

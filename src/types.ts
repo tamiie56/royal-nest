@@ -7,7 +7,8 @@ export interface Room { id: string; number: string; floor: number; category: str
 export interface Guest { id: string; name: string; phone: string; nid: string; address?: string; fatherName?: string; foreign?: boolean; passport?: string; visa?: string; nationality?: string; photo?: string; nidFront?: string; nidBack?: string; vip?: boolean; blacklisted?: boolean }
 export interface Booking { id: string; roomId: string; guestId: string; checkIn: string; checkOut: string; rate: number; weekendRate?: number; status: 'ACTIVE' | 'CHECKED_OUT'; checkedOutOn?: string; groupId?: string; source?: Source; deposit?: number; extraGuests?: { name: string; nid: string }[] }
 export type Source = 'Walk-in' | 'Phone' | 'Facebook' | 'Website' | 'OTA'
-export interface Reservation { id: string; roomId: string; name: string; phone: string; checkIn: string; checkOut: string; source: Source }
+export type ResStatus = 'Tentative' | 'Confirmed' | 'Cancelled' | 'No-Show'
+export interface Reservation { status: ResStatus; advance?: number; refund?: number; note?: string; id: string; roomId: string; name: string; phone: string; checkIn: string; checkOut: string; source: Source }
 export interface FolioItem { id: string; bookingId: string; description: string; amount: number; date: string }
 export interface Payment { id: string; bookingId: string; amount: number; method: PayMethod; date: string }
 export interface Expense { id: string; category: string; amount: number; date: string; note?: string }

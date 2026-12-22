@@ -1,0 +1,57 @@
+import { useState } from 'react'
+import { Navigate } from 'react-router-dom'
+import ReservationModal, { nextDay } from '../components/ReservationModal'
+import { holds, useHotel } from '../context/HotelContext'
+import { day } from '../data/mock'
+
+const DAYS = 14
+const diff = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5)
+const colors = { Occupied: 'bg-red-500 text-white', Confirmed: 'bg-blue-600 text-white', Tentative: 'border border-dashed border-amber-600 bg-amber-200' }
+const cols = { gridTemplateColumns: `repeat(${DAYS}, minmax(3rem, 1fr))` }
+
+export default function Calendar() {
+  const h = useHotel()
+  const [offset, setOffset] = useState(0)
+  const [pick, setPick] = useState<{ roomId: string; date: string } | null>(null)
+  if (h.role === 'Housekeeping') return <Navigate to="/" replace />
+  const dates = Array.from({ length: DAYS }, (_, i) => day(offset + i))
+  const bars = [
+    // An overdue stay keeps showing through tonight
+    ...h.bookings.filter(b => b.status === 'ACTIVE').map(b => ({ id: b.id, roomId: b.roomId, from: b.checkIn, to: b.checkOut > day() ? b.checkOut : nextDay(day()), kind: 'Occupied' as const, name: h.guests.find(g => g.id === b.guestId)?.name })),
+    ...h.reservations.filter(holds).map(r => ({ id: r.id, roomId: r.roomId, from: r.checkIn, to: r.checkOut, kind: r.status as 'Confirmed' | 'Tentative', name: r.name })),
+  ]
+
+  return (
+    <div className="space-y-3">
+      <h1 className="font-brand text-3xl text-navy">Calendar</h1>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <button className="btn" onClick={() => setOffset(offset - 7)}>Previous week</button>
+        <button className="btn" onClick={() => setOffset(0)}>Today</button>
+        <button className="btn" onClick={() => setOffset(offset + 7)}>Next week</button>
+        {Object.entries(colors).map(([k, c]) => <span key={k} className={`rounded px-2 py-1 text-xs ${c}`}>{k}</span>)}
+      </div>
+      <div className="overflow-x-auto rounded-lg bg-white">
+        <div className="min-w-[46rem] text-xs">
+          <div className="flex border-b">
+            <div className="sticky left-0 z-10 w-16 shrink-0 bg-white p-2 font-semibold">Room</div>
+            <div className="grid flex-1" style={cols}>{dates.map(d => <div key={d} className={`p-1 text-center ${d === day() ? 'bg-amber-100 font-extrabold' : ''}`}>{new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</div>)}</div>
+          </div>
+          {h.floors.map(f => (
+            <div key={f.id}>
+              <p className="bg-navy px-2 py-1 font-brand text-brass">{f.name}</p>
+              {h.rooms.filter(r => r.floor === f.id).map(r => (
+                <div key={r.id} className="flex border-b">
+                  <div className="sticky left-0 z-10 w-16 shrink-0 bg-white p-2 font-semibold">{r.number}</div>
+                  <div className="grid flex-1" style={cols}>
+                    {dates.map((d, i) => <button key={d} aria-label={`Reserve room ${r.number} on ${d}`} disabled={d < day()} style={{ gridArea: `1 / ${i + 1}` }} className="h-9 border-l hover:bg-amber-50 disabled:bg-slate-100" onClick={() => setPick({ roomId: r.id, date: d })} />)}
+                    {bars.filter(b => b.roomId === r.id && b.to > dates[0] && b.from <= dates[DAYS - 1]).map(b => (
+                      <div key={b.id} title={`${b.name}: ${b.from} to ${b.to} (${b.kind})`} style={{ gridRow: 1, gridColumn: `${Math.max(0, diff(b.from, dates[0])) + 1} / ${Math.min(DAYS, diff(b.to, dates[0])) + 1}` }} className={`z-[5] m-1 truncate rounded px-1 leading-7 ${colors[b.kind]}`}>{b.name}</div>))}
+                  </div>
+                </div>))}
+            </div>))}
+        </div>
+      </div>
+      {pick && <ReservationModal {...pick} onClose={() => setPick(null)} />}
+    </div>
+  )
+}

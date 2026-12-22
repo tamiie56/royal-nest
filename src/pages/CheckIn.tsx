@@ -1,13 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
-import { useHotel } from '../context/HotelContext'
+import { holds, useHotel } from '../context/HotelContext'
 import { day } from '../data/mock'
 import type { PayMethod, Source } from '../types'
 
 export default function CheckIn() {
   const h = useHotel()
   const go = useNavigate()
-  const preset = useSearchParams()[0].get('room')
+  const params = useSearchParams()[0]
+  const preset = params.get('room')
   const [resId, setResId] = useState('')
   const [picked, setPicked] = useState<string[]>(preset ? [preset] : [])
   const [guestId, setGuestId] = useState('')
@@ -19,20 +20,22 @@ export default function CheckIn() {
   const [advance, setAdvance] = useState('')
   const [deposit, setDeposit] = useState('')
   const [error, setError] = useState('')
-  if (h.role === 'Housekeeping') return <Navigate to="/" replace />
-  const selected = h.guests.find(g => g.id === guestId)
-  const banned = selected?.blacklisted || h.guests.some(g => g.blacklisted && [guest, ...extras].some(x => x.nid && [g.nid, g.passport].includes(x.nid)))
-
-  const useReservation = (id: string) => {
+  const loadReservation = (id: string) => {
     const r = h.reservations.find(x => x.id === id)
     setResId(id); setError('')
     setPicked(r ? [r.roomId] : [])
     setSource(r?.source ?? 'Walk-in')
     setCheckOut(r?.checkOut ?? day(1))
+    setAdvance(r?.advance ? String(r.advance) : '')
     const match = h.guests.find(g => g.phone === r?.phone)
     setGuestId(match?.id ?? '')
     setGuest({ name: r?.name ?? '', phone: r?.phone ?? '', nid: '' })
   }
+
+  useEffect(() => { const id = params.get('res'); if (id) loadReservation(id) }, [])
+  if (h.role === 'Housekeeping') return <Navigate to="/" replace />
+  const selected = h.guests.find(g => g.id === guestId)
+  const banned = selected?.blacklisted || h.guests.some(g => g.blacklisted && [guest, ...extras].some(x => x.nid && [g.nid, g.passport].includes(x.nid)))
 
   return (
     <form className="max-w-3xl space-y-4" onSubmit={e => {
@@ -45,9 +48,9 @@ export default function CheckIn() {
       {banned && <p role="alert" className="rounded-lg bg-red-600 p-4 font-extrabold text-white">Blacklisted guest. Check-in is blocked, so please inform the manager.</p>}
 
       <label className="block text-sm">Arrival type
-        <select className="input" value={resId} onChange={e => useReservation(e.target.value)}>
+        <select className="input" value={resId} onChange={e => loadReservation(e.target.value)}>
           <option value="">Walk-in or direct</option>
-          {h.reservations.filter(r => r.checkIn <= day() && r.checkOut > day()).map(r => <option key={r.id} value={r.id}>Reservation: {r.name}, room {h.rooms.find(x => x.id === r.roomId)?.number}</option>)}
+          {h.reservations.filter(r => holds(r) && r.checkIn <= day() && r.checkOut > day()).map(r => <option key={r.id} value={r.id}>Reservation: {r.name}, room {h.rooms.find(x => x.id === r.roomId)?.number}</option>)}
         </select>
       </label>
 

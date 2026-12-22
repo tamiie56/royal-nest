@@ -8,6 +8,8 @@ import Rooms from './pages/Rooms'
 import Guests from './pages/Guests'
 import CheckIn from './pages/CheckIn'
 import ActiveStays from './pages/ActiveStays'
+import Bookings from './pages/Bookings'
+import Calendar from './pages/Calendar'
 import './index.css'
 
 createRoot(document.getElementById('root')!).render(
@@ -18,6 +20,8 @@ createRoot(document.getElementById('root')!).render(
       <Route path="guests" element={<Guests />} />
       <Route path="front-desk/check-in" element={<CheckIn />} />
       <Route path="front-desk/active" element={<ActiveStays />} />
+      <Route path="bookings" element={<Bookings />} />
+      <Route path="bookings/calendar" element={<Calendar />} />
       <Route path="*" element={<p className="text-slate-500">This module arrives in a later part.</p>} />
     </Route>
   </Routes></BrowserRouter></HotelProvider></React.StrictMode>,
