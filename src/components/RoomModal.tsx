@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { isWeekend, useHotel } from '../context/HotelContext'
 import { day } from '../data/mock'
@@ -36,21 +37,7 @@ export default function RoomModal({ roomId, onClose }: { roomId: string; onClose
           <button aria-label="Close" onClick={onClose}><X /></button>
         </div>
 
-        {room.status === 'AVAILABLE' && desk && (
-          <form className="space-y-2" onSubmit={e => {
-            const v = values(e)
-            setError(h.checkIn(roomId, { name: v.name.trim(), phone: v.phone, nid: v.nid }, Number(v.nights), Number(v.advance), v.method as PayMethod))
-          }}>
-            {error && <p className="text-sm text-red-600">{error}</p>}
-            <input name="name" required placeholder="Guest name" className="input" />
-            <input name="phone" required pattern="01[3-9][0-9]{8}" title="11-digit BD mobile number" placeholder="Mobile (01XXXXXXXXX)" className="input" />
-            <input name="nid" required placeholder="NID or passport number" className="input" />
-            <label className="block text-xs">Nights<input name="nights" type="number" min="1" defaultValue="1" required className="input" /></label>
-            <label className="block text-xs">Advance (৳)<input name="advance" type="number" min="0" defaultValue="0" className="input" /></label>
-            <Method />
-            <button className="btn w-full">Check in</button>
-          </form>
-        )}
+        {room.status === 'AVAILABLE' && desk && <Link className="btn block text-center" to={`/front-desk/check-in?room=${roomId}`}>Check in</Link>}
 
         {booking && bill && (
           <>
@@ -58,7 +45,7 @@ export default function RoomModal({ roomId, onClose }: { roomId: string; onClose
             {desk && <>
               <ul className="text-sm">{h.folio.filter(f => f.bookingId === booking.id).map(f => <li key={f.id} className="flex justify-between"><span>{f.description}</span><span>৳{f.amount}</span></li>)}</ul>
               {!!cat?.extraBed && <button className="text-sm font-semibold text-navy underline" onClick={() => h.addCharge(booking.id, 'Extra bed', cat.extraBed)}>Add extra bed (৳{cat.extraBed})</button>}
-              <p className="rounded-md bg-slate-100 p-3 text-sm">Total ৳{bill.total}, paid ৳{bill.paid}, <b>due ৳{bill.due}</b></p>
+              <p className="rounded-md bg-slate-100 p-3 text-sm">Total ৳{bill.total}, paid ৳{bill.paid}, <b>due ৳{bill.due}</b>{!!booking.deposit && <><br />Refund the ৳{booking.deposit} security deposit at check-out.</>}</p>
               <form className="flex gap-2" onSubmit={e => { const v = values(e); h.addCharge(booking.id, v.desc, Number(v.amount)) }}>
                 <input name="desc" required placeholder="Charge (food, laundry)" className="input" />
                 <input name="amount" type="number" min="1" required placeholder="৳" className="input !w-24" />

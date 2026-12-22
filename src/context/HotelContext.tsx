@@ -1,12 +1,16 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { day, seed } from '../data/mock'
-import type { Booking, Category, Floor, Guest, HotelData, PayMethod, Role, Room, RoomStatus } from '../types'
+import type { Booking, Category, Floor, Guest, HotelData, PayMethod, Role, Room, RoomStatus, Source } from '../types'
 
 const KEY = 'royal-nest-v1'
 const uid = () => Math.random().toString(36).slice(2, 10)
 // Friday and Saturday are the weekend in Bangladesh
 export const isWeekend = (date: string) => [5, 6].includes(new Date(date + 'T00:00:00Z').getUTCDay())
 const sameId = (g: Guest, id: string) => [g.nid, g.passport].some(x => x && x.toLowerCase() === id.trim().toLowerCase())
+const stayCost = (from: string, nights: number, rate: number, weekend = rate) =>
+  Array.from({ length: nights }, (_, i) => (isWeekend(new Date(Date.parse(from) + i * 864e5).toISOString().slice(0, 10)) ? weekend : rate)).reduce((a, b) => a + b, 0)
+const nightsBetween = (a: string, b: string) => Math.max(1, Math.round((Date.parse(b) - Date.parse(a)) / 864e5))
+export interface CheckInInput { roomIds: string[]; guest: Guest; extras: { name: string; nid: string }[]; checkOut: string; source: Source; advance: number; method: PayMethod; deposit: number; reservationId?: string }
 const load = (): HotelData => {
   try { const s = localStorage.getItem(KEY); if (s) return { ...seed(), ...JSON.parse(s) } } catch { /* use seed */ }
   return seed()
@@ -26,34 +30,61 @@ function useStore() {
 
   const balance = (b: Booking) => {
     const end = b.checkedOutOn ?? b.checkOut
-    const nights = Math.max(1, Math.round((Date.parse(end) - Date.parse(b.checkIn)) / 864e5))
-    let stay = 0
-    for (let i = 0; i < nights; i++) {
-      const d = new Date(Date.parse(b.checkIn) + i * 864e5).toISOString().slice(0, 10)
-      stay += isWeekend(d) ? b.weekendRate ?? b.rate : b.rate
-    }
+    const nights = nightsBetween(b.checkIn, end)
+    const stay = stayCost(b.checkIn, nights, b.rate, b.weekendRate)
     const extras = data.folio.filter(f => f.bookingId === b.id).reduce((s, f) => s + f.amount, 0)
     const paid = data.payments.filter(p => p.bookingId === b.id).reduce((s, p) => s + p.amount, 0)
     const total = stay + extras
     return { nights, extras, total, paid, due: total - paid }
   }
 
+  const conflict = (roomId: string, from: string, to: string, skipBooking = '', skipRes = '') =>
+    data.reservations.some(r => r.id !== skipRes && r.roomId === roomId && r.checkIn < to && r.checkOut > from) ||
+    data.bookings.some(b => b.id !== skipBooking && b.status === 'ACTIVE' && b.roomId === roomId && b.checkIn < to && b.checkOut > from)
+  const num = (id: string) => data.rooms.find(r => r.id === id)?.number ?? id
+
   return {
-    ...data, role, setRole, balance,
-    checkIn(roomId: string, g: { name: string; phone: string; nid: string }, nights: number, advance: number, method: PayMethod) {
-      const known = data.guests.find(x => sameId(x, g.nid))
-      if (known?.blacklisted) return `${known.name} is blacklisted. Check-in is blocked.`
-      const room = data.rooms.find(r => r.id === roomId)!
-      const cat = data.categories.find(x => x.name === room.category)
-      commit(`Check-in room ${room.number}: ${known?.name ?? g.name}`, d => {
-        const guestId = known?.id ?? uid(), bookingId = uid()
-        return {
-          rooms: rooms(d, roomId, 'OCCUPIED'),
-          guests: known ? d.guests : [...d.guests, { id: guestId, ...g }],
-          bookings: [...d.bookings, { id: bookingId, roomId, guestId, rate: cat?.price ?? room.rate, weekendRate: cat?.weekendPrice, checkIn: day(), checkOut: day(nights), status: 'ACTIVE' }],
-          payments: advance > 0 ? [...d.payments, { id: uid(), bookingId, amount: advance, method, date: day() }] : d.payments,
-        }
+    ...data, role, setRole, balance, conflict,
+    checkIn(x: CheckInInput) {
+      const known = x.guest.id ? data.guests.find(g => g.id === x.guest.id) : data.guests.find(g => sameId(g, x.guest.nid))
+      const banned = known?.blacklisted ? known : data.guests.find(g => g.blacklisted && x.extras.some(e => e.nid && sameId(g, e.nid)))
+      if (banned) return `${banned.name} is blacklisted. Check-in is blocked.`
+      if (!x.roomIds.length) return 'Select at least one room.'
+      if (x.checkOut <= day()) return 'Check-out date must be after today.'
+      const busy = x.roomIds.find(id => data.rooms.find(r => r.id === id)?.status !== 'AVAILABLE' || conflict(id, day(), x.checkOut, '', x.reservationId))
+      if (busy) return `Room ${num(busy)} is not free for these dates.`
+      const guestId = known?.id ?? uid(), groupId = x.roomIds.length > 1 ? uid() : undefined
+      let left = x.advance
+      const made = x.roomIds.map((roomId, i) => {
+        const room = data.rooms.find(r => r.id === roomId)!
+        const cat = data.categories.find(k => k.name === room.category)
+        const b: Booking = { id: uid(), roomId, guestId, groupId, source: x.source, checkIn: day(), checkOut: x.checkOut, rate: cat?.price ?? room.rate, weekendRate: cat?.weekendPrice, status: 'ACTIVE', deposit: i ? 0 : x.deposit, extraGuests: i ? [] : x.extras.filter(e => e.name) }
+        // Split the advance room by room; any surplus stays on the last room
+        const paid = i === x.roomIds.length - 1 ? left : Math.min(left, stayCost(day(), nightsBetween(day(), x.checkOut), b.rate, b.weekendRate))
+        left -= paid
+        return { b, paid }
       })
+      commit(`Check-in room ${x.roomIds.map(num).join(', ')}: ${known?.name ?? x.guest.name}`, d => ({
+        rooms: d.rooms.map(r => (x.roomIds.includes(r.id) ? { ...r, status: 'OCCUPIED' } : r)),
+        guests: known ? d.guests : [...d.guests, { ...x.guest, id: guestId }],
+        bookings: [...d.bookings, ...made.map(m => m.b)],
+        payments: [...d.payments, ...made.filter(m => m.paid > 0).map(m => ({ id: uid(), bookingId: m.b.id, amount: m.paid, method: x.method, date: day() }))],
+        reservations: d.reservations.filter(r => r.id !== x.reservationId),
+      }))
+      return ''
+    },
+    transfer(b: Booking, to: string) {
+      if (data.rooms.find(r => r.id === to)?.status !== 'AVAILABLE' || conflict(to, day(), b.checkOut)) return 'That room is not free until check-out.'
+      commit(`Transfer room ${num(b.roomId)} to ${num(to)}`, d => ({
+        rooms: rooms({ ...d, rooms: rooms(d, b.roomId, 'DIRTY') }, to, 'OCCUPIED'),
+        bookings: d.bookings.map(x => (x.id === b.id ? { ...x, roomId: to } : x)),
+      }))
+      return ''
+    },
+    extend(b: Booking, to: string) {
+      if (to <= b.checkOut || to <= day()) return 'Pick a date after the current check-out.'
+      if (conflict(b.roomId, b.checkOut, to, b.id)) return 'This room is reserved for those dates. Transfer the guest or pick an earlier date.'
+      commit(`Extend room ${num(b.roomId)} to ${to}`, d => ({ bookings: d.bookings.map(x => (x.id === b.id ? { ...x, checkOut: to } : x)) }))
       return ''
     },
     saveFloor(f: Floor) {
@@ -77,7 +108,7 @@ function useStore() {
       return ''
     },
     deleteRoom(room: Room) {
-      if (room.status === 'OCCUPIED' || data.bookings.some(b => b.roomId === room.id)) return 'This room has booking history, so it cannot be deleted. Set it to maintenance instead.'
+      if (room.status === 'OCCUPIED' || data.bookings.some(b => b.roomId === room.id) || data.reservations.some(r => r.roomId === room.id)) return 'This room has bookings or reservations, so it cannot be deleted. Set it to maintenance instead.'
       commit(`Deleted room ${room.number}`, d => ({ rooms: d.rooms.filter(x => x.id !== room.id) }))
       return ''
     },
