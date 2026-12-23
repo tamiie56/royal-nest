@@ -61,8 +61,8 @@ export default function Shell({ children, hero }: { children: ReactNode; hero?: 
         </motion.div>
         <div className="mx-auto mt-10 flex max-w-6xl flex-col items-center gap-4 border-t border-white/10 pt-6 text-center text-sm text-slate-300 lg:flex-row lg:justify-between">
           <p className="flex flex-wrap justify-center gap-3">
-            {[['Privacy Policy', 'privacy'], ['Terms & Condition', 'terms'], ['Refund Policy', 'refund']].map(([label, path], i) => (
-              <span key={path} className="flex gap-3">{i > 0 && <span aria-hidden>/</span>}<a href={`https://regantify.com/legal/${path}`} target="_blank" rel="noreferrer" className="hover:text-gold">{label}</a></span>))}
+            {['Privacy Policy', 'Terms & Condition', 'Refund Policy'].map((label, i) => (
+              <span key={label} className="flex gap-3">{i > 0 && <span aria-hidden>/</span>}{label}</span>))}
           </p>
           <p>© {new Date().getFullYear()} {settings.name}</p>
           <p>System Design &amp; Developed By : <a href="https://regantoitsolution.com/" target="_blank" rel="noreferrer" className="font-extrabold text-white underline underline-offset-4 hover:text-gold">Reganto IT Solution</a></p>
