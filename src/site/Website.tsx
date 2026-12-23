@@ -5,7 +5,7 @@ import { BatteryCharging, Car, Cctv, ConciergeBell, Shirt, Snowflake, Users, Wif
 import { useHotel } from '../context/HotelContext'
 import { day } from '../data/mock'
 import { nextDay } from '../components/ReservationModal'
-import { CtaBanner, Experiences, Faq, Floating, Intro, Steps, Story, Tilt } from './Extras'
+import { CtaBanner, Experiences, Faq, Floating, Intro, introPending, Steps, Story, Tilt } from './Extras'
 import Shell, { img, useCategories } from './shared'
 
 const amenities = [[Wifi, 'Free Wi-Fi'], [BatteryCharging, '24/7 generator backup'], [Car, 'Parking'], [Snowflake, 'Air conditioning'], [ConciergeBell, 'Room service'], [Cctv, 'CCTV security'], [Shirt, 'Laundry']] as const
@@ -42,6 +42,8 @@ export default function Website() {
   const { settings, rooms, floors } = useHotel()
   const video = useRef<HTMLVideoElement>(null)
   const reduced = useReducedMotion()
+  // Hold the hero headline until the intro curtains open
+  const [wait] = useState(() => (introPending() ? 3.3 : 0.3))
   const [playing, setPlaying] = useState(!reduced)
   const { scrollY, scrollYProgress } = useScroll()
   const heroY = useTransform(scrollY, [0, 600], [0, 140])
@@ -72,7 +74,7 @@ export default function Website() {
         <motion.div style={{ y: heroY, opacity: heroFade }} className="relative mx-auto w-full max-w-6xl pt-20 text-center">
           <motion.p {...rise()} className="mb-4 text-sm font-semibold text-gold">Boutique residential hotel, Bangladesh</motion.p>
           <h1 className="mx-auto max-w-4xl font-display text-5xl leading-tight md:text-7xl">
-            {'Where every journey finds its nest'.split(' ').map((word, i) => <motion.span key={i} className="mr-[.25em] inline-block" initial={{ opacity: 0, y: 60, rotateX: -80 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ delay: 0.3 + i * 0.14, duration: 0.7 }}>{word}</motion.span>)}
+            {'Where every journey finds its nest'.split(' ').map((word, i) => <motion.span key={i} className="mr-[.25em] inline-block" initial={{ opacity: 0, y: 60, rotateX: -80 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ delay: wait + i * 0.14, duration: 0.7 }}>{word}</motion.span>)}
           </h1>
           <motion.p {...rise(8)} className="mx-auto mt-6 max-w-xl text-slate-200">Calm rooms, warm service and power that stays on through the night.</motion.p>
           <motion.a {...rise(10)} href="#rooms" className="mt-8 inline-block rounded-full border border-gold px-8 py-3 font-semibold text-gold transition hover:bg-gold hover:text-midnight">Explore rooms</motion.a>
