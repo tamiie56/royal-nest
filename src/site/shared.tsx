@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { motion } from 'framer-motion'
 import { Crown, Menu, X } from 'lucide-react'
 import { getUser, signOut } from './auth'
 import { useHotel } from '../context/HotelContext'
@@ -52,12 +53,12 @@ export default function Shell({ children, hero }: { children: ReactNode; hero?: 
       </header>
       {children}
       <footer className="bg-midnight px-4 py-14 text-sm text-slate-400">
-        <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <motion.div initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }} className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div><p className="mb-3 font-display text-2xl text-gold">{settings.name}</p><p>A boutique residential hotel in Bangladesh.</p></div>
           <div><p className={heading}>Explore</p>{links.slice(1).map(x => <a key={x} href={`/#${x.toLowerCase()}`} className="block py-1 hover:text-gold">{x}</a>)}</div>
           <div><p className={heading}>Contact</p><p>{settings.address || 'Address coming soon'}</p><p>{settings.phone}</p></div>
           <div><p className={heading}>Your stay</p><a href="/book" className="block py-1 hover:text-gold">Book a room</a><a href="/signin" className="block py-1 hover:text-gold">Sign in</a></div>
-        </div>
+        </motion.div>
         <div className="mx-auto mt-10 flex max-w-6xl justify-between border-t border-white/10 pt-5 text-xs"><span>© {new Date().getFullYear()} {settings.name}</span><a href="/admin" className="hover:text-gold">Staff Portal</a></div>
       </footer>
     </div>
