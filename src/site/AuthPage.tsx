@@ -6,13 +6,16 @@ import { useHotel } from '../context/HotelContext'
 import { signIn, signUp } from './auth'
 import { img } from './shared'
 
-const item = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } }
+const item = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0 } }
+const ease = [0.76, 0, 0.24, 1] as const
 
+// Underlined field with a floating label
 function Field({ label, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
   return (
-    <motion.label variants={item} className="block text-sm font-semibold text-midnight">
-      {label}
-      <input {...props} required className="mt-1.5 block w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-base font-normal outline-none transition focus:border-gold focus:bg-white focus:ring-4 focus:ring-gold/20" />
+    <motion.label variants={item} className="group relative block pt-4">
+      <input {...props} required placeholder=" " className="peer block w-full border-b border-white/20 bg-transparent py-2 pr-9 text-base text-white outline-none [color-scheme:dark] autofill:[-webkit-text-fill-color:#fff] autofill:[transition:background-color_99999s]" />
+      <span className="pointer-events-none absolute left-0 top-0 text-xs text-gold transition-all peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-placeholder-shown:text-slate-400 peer-focus:top-0 peer-focus:text-xs peer-focus:text-gold">{label}</span>
+      <span aria-hidden className="absolute bottom-0 left-0 h-px w-full origin-center scale-x-0 bg-gold transition-transform duration-500 peer-focus:scale-x-100" />
     </motion.label>
   )
 }
@@ -39,48 +42,54 @@ export default function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="flex min-h-screen items-center justify-center bg-midnight p-4 font-body text-slate-600">
-        <motion.div initial={{ opacity: 0, scale: 0.94, y: 30 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.7, ease: 'easeOut' }} className="grid w-full max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-2xl lg:min-h-[40rem] lg:grid-cols-2">
-          <section className="relative hidden overflow-hidden text-white lg:block">
-            <motion.img src={img('1566073771259-6a8506099945', 1200)} alt="" className="absolute inset-0 h-full w-full bg-slate-800 object-cover" animate={{ scale: [1, 1.12] }} transition={{ duration: 16, repeat: Infinity, repeatType: 'reverse' }} />
-            <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/30 to-midnight/50" />
-            <div className="relative flex h-full flex-col justify-between p-10">
-              <a href="/" className="flex items-center gap-2 font-display text-2xl text-gold"><Crown />{settings.name}</a>
-              <motion.div initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5, duration: 0.8 }}>
-                <p className="font-display text-4xl leading-snug">{up ? 'Your next stay starts here.' : 'Good to see you again.'}</p>
-                <p className="mt-3 text-slate-300">Sign in once and your details are filled in when you book.</p>
-              </motion.div>
-            </div>
-          </section>
+      <main className="relative grid min-h-screen overflow-hidden bg-midnight font-body text-slate-400 lg:grid-cols-2">
+        <motion.div aria-hidden className="absolute -right-40 -top-40 h-[30rem] w-[30rem] rounded-full bg-gold/10 blur-3xl" animate={{ x: [0, -90, 0], y: [0, 80, 0] }} transition={{ duration: 14, repeat: Infinity }} />
+        <a href="/" className="absolute left-6 top-6 z-10 flex items-center gap-2 text-sm hover:text-gold"><ArrowLeft size={16} />Back to website</a>
 
-          <section className="flex flex-col justify-center px-6 py-8 sm:px-12">
-            <a href="/" className="mb-6 flex items-center gap-2 text-sm hover:text-gold"><ArrowLeft size={16} />Back to website</a>
-            <motion.form onSubmit={submit} initial="hidden" animate="show" transition={{ staggerChildren: 0.07, delayChildren: 0.2 }} className="space-y-4">
-              <motion.div variants={item}>
-                <h1 className="font-display text-4xl text-midnight">{up ? 'Create account' : 'Sign in'}</h1>
-                <p className="mt-1 text-sm">{up ? 'It takes less than a minute.' : 'Enter your email and password.'}</p>
-              </motion.div>
-              <div className="grid grid-cols-2 rounded-full bg-slate-100 p-1 text-center text-sm font-semibold">
-                {([['/signin', 'Sign in', !up], ['/signup', 'Sign up', up]] as const).map(([to, label, on]) => (
-                  <Link key={to} to={to} aria-current={on ? 'page' : undefined} className={`relative rounded-full py-2 ${on ? 'text-white' : 'text-slate-500'}`}>
-                    {on && <motion.span layoutId="auth-tab" className="absolute inset-0 rounded-full bg-midnight" />}<span className="relative">{label}</span>
-                  </Link>))}
-              </div>
-              {up && <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Full name" name="name" autoComplete="name" />
-                <Field label="Phone" name="phone" type="tel" pattern="[+0-9 \-]{7,16}" autoComplete="tel" />
-              </div>}
-              <Field label="Email" name="email" type="email" autoComplete="email" />
-              <div className="relative">
-                <Field label="Password" name="password" type={visible ? 'text' : 'password'} minLength={up ? 8 : undefined} placeholder={up ? '8 characters or more' : ''} autoComplete={up ? 'new-password' : 'current-password'} />
-                <button type="button" aria-label={visible ? 'Hide password' : 'Show password'} className="absolute bottom-3.5 right-4 text-slate-400 hover:text-midnight" onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
-              </div>
-              {error && <motion.p role="alert" animate={{ x: [0, -8, 8, -4, 0] }} className="rounded-xl bg-red-50 px-4 py-2 text-sm text-red-600">{error}</motion.p>}
-              <motion.button variants={item} whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }} disabled={busy} className="w-full rounded-xl bg-gold py-3.5 font-extrabold text-midnight shadow-lg shadow-gold/30 disabled:opacity-60">{up ? 'Sign up' : 'Sign in'}</motion.button>
-            </motion.form>
-            <p className="mt-6 text-center"><a href="/admin" className="text-xs text-slate-400 underline hover:text-midnight">Admin Panel</a></p>
-          </section>
-        </motion.div>
+        <section className="hidden items-center justify-center px-10 py-16 lg:flex">
+          <div className="relative h-[80vh] max-h-[42rem] min-h-[30rem] w-full max-w-md">
+            <motion.div aria-hidden className="absolute -inset-4 rounded-t-full border border-gold/50" initial={{ opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.8, duration: 1 }} />
+            <motion.div className="relative h-full overflow-hidden rounded-t-full bg-gradient-to-b from-slate-700 to-slate-900" initial={{ clipPath: 'inset(100% 0 0 0)' }} animate={{ clipPath: 'inset(0% 0 0 0)' }} transition={{ duration: 1.3, ease }}>
+              <motion.img src={img(up ? '1618773928121-c32242e63f39' : '1566073771259-6a8506099945', 1000)} alt="" className="h-full w-full object-cover" initial={{ scale: 1.3 }} animate={{ scale: 1 }} transition={{ duration: 6, ease: 'easeOut' }} />
+              <div className="absolute inset-0 bg-gradient-to-t from-midnight via-transparent to-transparent" />
+            </motion.div>
+            <p className="absolute inset-x-0 bottom-6 text-center font-display text-4xl italic text-white">
+              <span className="block overflow-hidden pb-2"><motion.span className="block" initial={{ y: '110%' }} animate={{ y: 0 }} transition={{ delay: 1, duration: 0.9, ease }}>{up ? 'Your story begins' : 'Welcome home'}</motion.span></span>
+            </p>
+          </div>
+        </section>
+
+        <section className="relative flex flex-col items-center justify-center px-6 py-16">
+          <motion.form onSubmit={submit} initial="hidden" animate="show" transition={{ staggerChildren: 0.09, delayChildren: 0.3 }} className="w-full max-w-sm space-y-5">
+            <motion.div variants={item} className="text-center">
+              <Crown className="mx-auto text-gold" size={36} strokeWidth={1} />
+              <p className="mt-2 font-display text-lg text-gold">{settings.name}</p>
+              <h1 className="mt-4 font-display text-5xl text-white">{up ? 'Join us' : 'Sign in'}</h1>
+              <span aria-hidden className="mx-auto mt-4 flex items-center justify-center gap-3 text-gold"><i className="h-px w-12 bg-gold/60" />✦<i className="h-px w-12 bg-gold/60" /></span>
+            </motion.div>
+            <div className="flex justify-center gap-10 text-sm font-semibold">
+              {([['/signin', 'Sign in', !up], ['/signup', 'Sign up', up]] as const).map(([to, label, on]) => (
+                <Link key={to} to={to} aria-current={on ? 'page' : undefined} className={`relative pb-2 ${on ? 'text-white' : 'hover:text-gold'}`}>
+                  {label}{on && <motion.span layoutId="auth-tab" className="absolute inset-x-0 bottom-0 h-0.5 bg-gold" />}
+                </Link>))}
+            </div>
+            {up && <>
+              <Field label="Full name" name="name" autoComplete="name" />
+              <Field label="Phone" name="phone" type="tel" pattern="[+0-9 \-]{7,16}" autoComplete="tel" />
+            </>}
+            <Field label="Email" name="email" type="email" autoComplete="email" />
+            <div className="relative">
+              <Field label={up ? 'Password (8 or more)' : 'Password'} name="password" type={visible ? 'text' : 'password'} minLength={up ? 8 : undefined} autoComplete={up ? 'new-password' : 'current-password'} />
+              <button type="button" aria-label={visible ? 'Hide password' : 'Show password'} className="absolute bottom-2.5 right-0 hover:text-gold" onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+            </div>
+            {error && <motion.p role="alert" animate={{ x: [0, -8, 8, -4, 0] }} className="text-center text-sm text-red-400">{error}</motion.p>}
+            <motion.button variants={item} whileTap={{ scale: 0.98 }} disabled={busy} className="group relative w-full overflow-hidden border border-gold py-3.5 font-semibold text-gold transition-colors duration-500 hover:text-midnight focus-visible:text-midnight disabled:opacity-60">
+              <span aria-hidden className="absolute inset-0 origin-left scale-x-0 bg-gold transition-transform duration-500 group-hover:scale-x-100 group-focus-visible:scale-x-100" />
+              <span className="relative">{up ? 'Create account' : 'Sign in'}</span>
+            </motion.button>
+          </motion.form>
+          <a href="/admin" className="mt-8 text-xs underline hover:text-gold">Admin Panel</a>
+        </section>
       </main>
     </MotionConfig>
   )
