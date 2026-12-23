@@ -38,7 +38,7 @@ export default function CheckIn() {
   const banned = selected?.blacklisted || h.guests.some(g => g.blacklisted && [guest, ...extras].some(x => x.nid && [g.nid, g.passport].includes(x.nid)))
 
   return (
-    <form className="max-w-3xl space-y-4" onSubmit={e => {
+    <form className="space-y-4" onSubmit={e => {
       e.preventDefault()
       const err = h.checkIn({ roomIds: picked, guest: selected ?? { id: '', ...guest }, extras, checkOut, source, method, advance: Number(advance), deposit: Number(deposit), reservationId: resId || undefined })
       setError(err)

@@ -19,6 +19,7 @@ export default function ActiveStays() {
     <div className="space-y-3">
       <h1 className="font-brand text-3xl text-navy">Active stays</h1>
       {!active.length && <p className="text-sm text-slate-500">No one is checked in.</p>}
+      <div className="grid gap-3 xl:grid-cols-2">
       {active.map(b => {
         const bill = h.balance(b)
         const fee = Math.round(b.rate / 2)
@@ -38,6 +39,7 @@ export default function ActiveStays() {
             </div>
           </div>)
       })}
+      </div>
       {modal && target && (
         <Modal title={modal.kind === 'transfer' ? `Transfer room ${num(target.roomId)}` : `Extend room ${num(target.roomId)}`} onClose={() => setModal(null)}>
           {modal.kind === 'transfer' ? <>

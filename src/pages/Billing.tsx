@@ -42,7 +42,7 @@ export default function Billing() {
   const row = (label: string, amount: number, strong = false) => <p className={`flex justify-between ${strong ? 'font-extrabold' : ''}`}><span>{label}</span><span>৳{amount}</span></p>
 
   return (
-    <div className="max-w-2xl space-y-3 text-sm">
+    <div className="mx-auto max-w-2xl space-y-3 text-sm">
       <h1 className="font-brand text-3xl text-navy">Folio, room {num(b.roomId)}</h1>
       <p>{name(b.guestId)}, {b.checkIn} to {b.billTo ?? b.checkOut}</p>
       {active && b.checkOut > day() && <label className="flex gap-2"><input type="checkbox" checked={early} onChange={e => setEarly(e.target.checked)} />Early departure: bill only up to today</label>}

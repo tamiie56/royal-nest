@@ -21,7 +21,7 @@ export default function Shifts() {
   }
   const t = open && totals(open)
   return (
-    <div className="max-w-xl space-y-3 text-sm">
+    <div className="mx-auto max-w-xl space-y-3 text-sm">
       <h1 className="font-brand text-3xl text-navy">Shift handover</h1>
       {open && t ? (
         <div className="space-y-2 rounded-lg bg-white p-4">

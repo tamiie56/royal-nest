@@ -10,7 +10,7 @@ export default function HotelSettings() {
   const [message, setMessage] = useState('')
   if (h.role !== 'Owner' && h.role !== 'Manager') return <Navigate to="/" replace />
   return (
-    <div className="max-w-xl space-y-3">
+    <div className="mx-auto max-w-xl space-y-3">
       <h1 className="font-brand text-3xl text-navy">Hotel settings</h1>
       <form className="space-y-2 text-sm" onSubmit={e => { e.preventDefault(); h.commit('Updated hotel settings', () => ({ settings: form })); setMessage('Settings saved.') }}>
         {fields.map(([k, label, type]) => <label key={k} className="block">{label}<input type={type} required={k === 'name'} className="input" value={form[k]} onChange={e => setForm({ ...form, [k]: e.target.value })} /></label>)}
