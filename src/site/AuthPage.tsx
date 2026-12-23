@@ -13,7 +13,7 @@ function Field({ label, ...props }: InputHTMLAttributes<HTMLInputElement> & { la
   return (
     <motion.label variants={item} className="group relative block pt-4">
       <input {...props} required placeholder=" " className="peer block w-full border-b border-white/20 bg-transparent py-2 pr-9 text-base text-white outline-none [color-scheme:dark] autofill:[-webkit-text-fill-color:#fff] autofill:[transition:background-color_99999s]" />
-      <span className="pointer-events-none absolute left-0 top-0 text-xs text-gold transition-all peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-placeholder-shown:text-slate-400 peer-focus:top-0 peer-focus:text-xs peer-focus:text-gold">{label}</span>
+      <span className="pointer-events-none absolute left-0 top-0 text-xs text-gold transition-all peer-placeholder-shown:top-6 peer-placeholder-shown:text-base peer-placeholder-shown:text-slate-400 peer-focus:top-0 peer-focus:text-xs peer-focus:text-gold peer-autofill:top-0 peer-autofill:text-xs">{label}</span>
       <span aria-hidden className="absolute bottom-0 left-0 h-px w-full origin-center scale-x-0 bg-gold transition-transform duration-500 peer-focus:scale-x-100" />
     </motion.label>
   )
@@ -85,7 +85,7 @@ export default function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
               <span className="relative">{up ? 'Create account' : 'Sign in'}</span>
             </motion.button>
           </motion.form>
-          <a href="/admin" className="relative mt-8 text-xs underline hover:text-gold">Admin Panel</a>
+          <a href="/admin/login" className="relative mt-8 text-xs underline hover:text-gold">Admin Panel</a>
       </main>
     </MotionConfig>
   )

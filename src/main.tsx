@@ -12,6 +12,7 @@ import Bookings from './pages/Bookings'
 import Calendar from './pages/Calendar'
 import Billing from './pages/Billing'
 import PrintBill from './pages/PrintBill'
+import AdminLogin from './pages/AdminLogin'
 import Register from './pages/Register'
 import Housekeeping from './pages/Housekeeping'
 import Maintenance from './pages/Maintenance'
@@ -35,6 +36,7 @@ createRoot(document.getElementById('root')!).render(
     <Route path="signup" element={<AuthPage mode="signup" />} />
     <Route path="*" element={<Website />} />
   </Routes> : <Routes>
+    <Route path="login" element={<AdminLogin />} />
     <Route path="print/:format/:id" element={<PrintBill />} />
     <Route element={<Layout />}>
       <Route index element={<Dashboard />} />

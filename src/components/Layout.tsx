@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { BarChart3, BedDouble, Brush, CalendarCheck, ClipboardList, CalendarDays, Clock, Crown, Settings, Wrench, FileText, Receipt, DoorOpen, LayoutDashboard, Menu, PanelLeft, Users, Wallet } from 'lucide-react'
 import { useHotel } from '../context/HotelContext'
 import type { Role } from '../types'
@@ -24,7 +24,7 @@ const nav = [
 ]
 
 export default function Layout() {
-  const { role, setRole, reset, settings } = useHotel()
+  const { role, reset, settings } = useHotel()
   const [mini, setMini] = useState(false)
   const [open, setOpen] = useState(false)
   return (
@@ -51,9 +51,8 @@ export default function Layout() {
           <div className="ml-auto flex items-center gap-3">
             <a href="/" className="text-xs underline">View website</a>
             {role === 'Owner' && <button className="text-xs text-slate-500 underline" onClick={() => confirm('Reset all demo data?') && reset()}>Reset data</button>}
-            <select aria-label="Role" className="input !w-auto" value={role} onChange={e => setRole(e.target.value as Role)}>
-              {all.map(r => <option key={r}>{r}</option>)}
-            </select>
+            <span className="text-sm font-semibold">{role}</span>
+            <Link to="/login" className="btn">Switch role</Link>
           </div>
         </header>
         <main className="p-4 md:p-6 print:p-0"><Outlet /></main>
