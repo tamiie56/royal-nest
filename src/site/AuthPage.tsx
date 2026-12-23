@@ -4,6 +4,7 @@ import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-
 import { Crown, Eye, EyeOff } from 'lucide-react'
 import { useHotel } from '../context/HotelContext'
 import { signIn, signUp } from './auth'
+import RoleModal from '../components/RoleModal'
 import { img, Navbar, videos } from './shared'
 
 const item = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0 } }
@@ -24,6 +25,7 @@ export default function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
   const [error, setError] = useState('')
   const [visible, setVisible] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [admin, setAdmin] = useState(false)
   const up = mode === 'signup'
   const reduced = useReducedMotion()
   const submit = async (e: FormEvent<HTMLFormElement>) => {
@@ -85,7 +87,8 @@ export default function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
               <span className="relative">{up ? 'Create account' : 'Sign in'}</span>
             </motion.button>
           </motion.form>
-          <a href="/admin/login" className="relative mt-8 text-xs underline hover:text-gold">Admin Panel</a>
+          <button type="button" onClick={() => setAdmin(true)} className="relative mt-8 text-xs underline hover:text-gold">Admin Panel</button>
+        <AnimatePresence>{admin && <RoleModal onClose={() => setAdmin(false)} />}</AnimatePresence>
       </main>
     </MotionConfig>
   )

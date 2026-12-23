@@ -36,7 +36,7 @@ createRoot(document.getElementById('root')!).render(
     <Route path="signup" element={<AuthPage mode="signup" />} />
     <Route path="*" element={<Website />} />
   </Routes> : <Routes>
-    <Route path="login" element={<AdminLogin />} />
+    <Route path="login/:role?" element={<AdminLogin />} />
     <Route path="print/:format/:id" element={<PrintBill />} />
     <Route element={<Layout />}>
       <Route index element={<Dashboard />} />

@@ -1,41 +1,43 @@
-import { Link } from 'react-router-dom'
-import { motion, MotionConfig } from 'framer-motion'
-import { BellRing, Brush, Briefcase, ChevronRight, Crown } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import RoleModal, { roles } from '../components/RoleModal'
 import { useHotel } from '../context/HotelContext'
-import type { Role } from '../types'
 
-// Demo role picker: no password check. Add server-side sign in before launch.
-const roles: [Role, typeof Crown, string][] = [
-  ['Owner', Crown, 'Full access, including reports, settings and data reset'],
-  ['Manager', Briefcase, 'Daily operations, reports and hotel settings'],
-  ['Receptionist', BellRing, 'Check-in, reservations, billing and guests'],
-  ['Housekeeping', Brush, 'Room cleaning status and maintenance'],
-]
+// Demo sign in: these passwords ship with the frontend. Move the check to a server before launch.
+export const SESSION = 'royal-nest-admin'
 
 export default function AdminLogin() {
   const { settings, setRole } = useHotel()
+  const go = useNavigate()
+  const { role: slug } = useParams()
+  const [error, setError] = useState('')
+  const found = roles.find(([r]) => r.toLowerCase() === slug)
+  if (!found) return <div className="min-h-screen bg-navy"><RoleModal onClose={() => location.assign('/')} /></div>
+  const [role, Icon] = found
+  const password = `${slug}123`
+
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const v = new FormData(e.currentTarget)
+    if (String(v.get('username')).trim().toLowerCase() !== slug || v.get('password') !== password) return setError('Username or password is incorrect.')
+    localStorage.setItem(SESSION, role)
+    setRole(role)
+    go('/', { replace: true })
+  }
+
   return (
-    <MotionConfig reducedMotion="user">
-      <main className="flex min-h-screen flex-col items-center justify-center bg-navy px-4 py-10 text-slate-300">
-        <Crown className="text-brass" size={36} strokeWidth={1} />
-        <p className="mt-2 font-brand text-2xl text-brass">{settings.name}</p>
-        <h1 className="mt-4 text-2xl font-bold text-white">Admin Panel</h1>
-        <p className="mt-1 text-sm text-slate-400">Choose how you want to log in</p>
-        <div className="mt-8 grid w-full max-w-2xl gap-4 sm:grid-cols-2">
-          {roles.map(([role, Icon, text], i) => (
-            <motion.div key={role} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}>
-              <Link to="/" onClick={() => setRole(role)} className="group flex h-full items-center gap-4 rounded-lg border border-white/10 bg-white/5 p-5 transition hover:border-brass hover:bg-white/10">
-                <Icon className="shrink-0 text-brass" size={26} strokeWidth={1.5} />
-                <span className="flex-1">
-                  <span className="block font-semibold text-white">Login as {role}</span>
-                  <span className="mt-1 block text-xs text-slate-400">{text}</span>
-                </span>
-                <ChevronRight className="shrink-0 transition group-hover:translate-x-1 group-hover:text-brass" size={18} />
-              </Link>
-            </motion.div>))}
-        </div>
-        <a href="/" className="mt-8 text-xs underline hover:text-brass">Back to website</a>
-      </main>
-    </MotionConfig>
+    <main className="flex min-h-screen flex-col items-center justify-center bg-navy px-4 py-10">
+      <form key={slug} onSubmit={submit} className="w-full max-w-sm rounded-xl bg-white p-7 text-slate-800 shadow-2xl">
+        <Icon className="mx-auto text-brass" size={34} strokeWidth={1.5} />
+        <p className="mt-2 text-center font-brand text-xl">{settings.name}</p>
+        <h1 className="text-center text-lg font-bold">{role} login</h1>
+        <label className="mt-5 block text-sm font-semibold">Username<input name="username" required autoComplete="username" className="input mt-1" /></label>
+        <label className="mt-4 block text-sm font-semibold">Password<input name="password" type="password" required autoComplete="current-password" className="input mt-1" /></label>
+        {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
+        <button className="btn mt-5 w-full !py-3">Log in</button>
+        <p className="mt-4 text-center text-xs text-slate-500">Demo: <b>{slug}</b> / <b>{password}</b></p>
+      </form>
+      <a href="/signin" className="mt-6 text-xs text-slate-300 underline hover:text-brass">Back to sign in</a>
+    </main>
   )
 }

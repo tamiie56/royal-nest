@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Navigate, NavLink, Outlet } from 'react-router-dom'
 import { BarChart3, BedDouble, Brush, CalendarCheck, ClipboardList, CalendarDays, Clock, Crown, Settings, Wrench, FileText, Receipt, DoorOpen, LayoutDashboard, Menu, PanelLeft, Users, Wallet } from 'lucide-react'
 import { useHotel } from '../context/HotelContext'
 import type { Role } from '../types'
+import { SESSION } from '../pages/AdminLogin'
+import RoleModal from './RoleModal'
 
 const all: Role[] = ['Owner', 'Manager', 'Receptionist', 'Housekeeping']
 const nav = [
@@ -27,6 +29,8 @@ export default function Layout() {
   const { role, reset, settings } = useHotel()
   const [mini, setMini] = useState(false)
   const [open, setOpen] = useState(false)
+  const [switching, setSwitching] = useState(false)
+  if (!localStorage.getItem(SESSION)) return <Navigate to="/login" replace />
   return (
     <div className="flex min-h-screen bg-slate-100 font-sans text-slate-800">
       {open && <div className="fixed inset-0 z-20 bg-black/40 md:hidden" onClick={() => setOpen(false)} />}
@@ -52,7 +56,8 @@ export default function Layout() {
             <a href="/" className="text-xs underline">View website</a>
             {role === 'Owner' && <button className="text-xs text-slate-500 underline" onClick={() => confirm('Reset all demo data?') && reset()}>Reset data</button>}
             <span className="text-sm font-semibold">{role}</span>
-            <Link to="/login" className="btn">Switch role</Link>
+            <button className="btn" onClick={() => setSwitching(true)}>Switch role</button>
+            {switching && <RoleModal onClose={() => setSwitching(false)} />}
           </div>
         </header>
         <main className="p-4 md:p-6 print:p-0"><Outlet /></main>
