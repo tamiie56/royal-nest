@@ -25,7 +25,7 @@ export default function ActiveStays() {
         return (
           <div key={b.id} className="space-y-2 rounded-lg bg-white p-4 text-sm">
             <p className="font-semibold">Room {num(b.roomId)}, {h.guests.find(g => g.id === b.guestId)?.name}
-              {b.groupId && <span className="ml-2 rounded bg-amber-100 px-2 text-xs">Group {b.groupId.slice(0, 4)}</span>}</p>
+              {b.groupId && <span className="ml-2 rounded bg-amber-700 px-2 text-xs text-white">Group {b.groupId.slice(0, 4)}</span>}</p>
             <p className="text-slate-500">{b.checkIn} to {b.checkOut}, {b.source ?? 'Walk-in'}. Due ৳{bill.due}, deposit ৳{b.deposit ?? 0}
               {!!b.extraGuests?.length && `. With ${b.extraGuests.map(x => x.name).join(', ')}`}</p>
             <div className="flex flex-wrap gap-2">

@@ -69,7 +69,7 @@ export default function BookPage() {
             {field('phone', 'Phone', { type: 'tel', required: true, pattern: '[+0-9 \\-]{7,16}' })}
             {field('email', 'Email', { type: 'email', required: true })}
             <label className="block text-sm">Special request<textarea className="input" rows={3} value={f.request} onChange={e => setF({ ...f, request: e.target.value })} /></label>
-            {chosen && <p className="rounded-md bg-amber-100 p-3 font-semibold">Estimated total ৳{total} for one room, VAT included. Pay at the hotel.</p>}
+            {chosen && <p className="rounded-md bg-midnight p-3 font-semibold text-white">Estimated total ৳{total} for one room, VAT included. Pay at the hotel.</p>}
             {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
             <button className="btn w-full" disabled={!chosen}>Request booking</button>
           </form>

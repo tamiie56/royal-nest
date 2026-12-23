@@ -6,7 +6,7 @@ import { day } from '../data/mock'
 
 const DAYS = 14
 const diff = (a: string, b: string) => Math.round((Date.parse(a) - Date.parse(b)) / 864e5)
-const colors = { Occupied: 'bg-red-500 text-white', Confirmed: 'bg-blue-600 text-white', Tentative: 'border border-dashed border-amber-600 bg-amber-200' }
+const colors = { Occupied: 'bg-red-500 text-white', Confirmed: 'bg-blue-600 text-white', Tentative: 'border border-dashed border-amber-300 bg-amber-700 text-white' }
 const cols = { gridTemplateColumns: `repeat(${DAYS}, minmax(3rem, 1fr))` }
 
 export default function Calendar() {
@@ -34,7 +34,7 @@ export default function Calendar() {
         <div className="min-w-[46rem] text-xs">
           <div className="flex border-b">
             <div className="sticky left-0 z-10 w-16 shrink-0 bg-white p-2 font-semibold">Room</div>
-            <div className="grid flex-1" style={cols}>{dates.map(d => <div key={d} className={`p-1 text-center ${d === day() ? 'bg-amber-100 font-extrabold' : ''}`}>{new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</div>)}</div>
+            <div className="grid flex-1" style={cols}>{dates.map(d => <div key={d} className={`p-1 text-center ${d === day() ? 'bg-[#303030] font-extrabold text-white' : ''}`}>{new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</div>)}</div>
           </div>
           {h.floors.map(f => (
             <div key={f.id}>

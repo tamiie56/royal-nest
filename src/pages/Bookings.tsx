@@ -34,7 +34,7 @@ export default function Bookings() {
         return (
           <div key={r.id} className="flex flex-wrap items-center gap-3 rounded-lg bg-white p-3 text-sm">
             <div className="mr-auto">
-              <p className="font-semibold">{r.name}, room {h.rooms.find(x => x.id === r.roomId)?.number} <span className="ml-2 rounded bg-slate-100 px-2 text-xs">{r.status}</span></p>
+              <p className="font-semibold">{r.name}, room {h.rooms.find(x => x.id === r.roomId)?.number} <span className="ml-2 rounded bg-slate-800 px-2 text-xs text-white">{r.status}</span></p>
               <p className="text-slate-500">{r.checkIn} to {r.checkOut}, {r.source}, {r.phone}. Advance ৳{r.advance ?? 0}</p>
               {r.source === 'Website' && <p className="text-slate-500">Ref {r.id}{r.email && `, ${r.email}`}{r.adults ? `, ${r.adults} adults, ${r.children ?? 0} children` : ''}{r.request && `. Request: ${r.request}`}</p>}
               {r.status === 'Cancelled' && <p className="text-slate-500">Refund ৳{r.refund ?? 0}. {r.note}</p>}

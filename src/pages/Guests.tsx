@@ -58,7 +58,7 @@ export default function Guests() {
         <li key={g.id} className={`flex flex-wrap items-center gap-3 rounded-lg bg-white p-3 text-sm ${g.blacklisted ? 'border-l-4 border-red-600' : ''}`}>
           {g.photo ? <img src={g.photo} alt="" className="h-10 w-10 rounded-full object-cover" /> : <span className="flex h-10 w-10 items-center justify-center rounded-full bg-navy text-brass">{g.name[0]}</span>}
           <div className="mr-auto">
-            <p className="font-semibold">{g.name} {g.vip && <span className="rounded bg-brass px-2 text-xs text-navy">VIP</span>} {g.blacklisted && <span className="rounded bg-red-600 px-2 text-xs text-white">Blacklisted</span>} {g.foreign && <span className="rounded bg-slate-200 px-2 text-xs">Foreign</span>}</p>
+            <p className="font-semibold">{g.name} {g.vip && <span className="rounded bg-brass px-2 text-xs text-navy">VIP</span>} {g.blacklisted && <span className="rounded bg-red-600 px-2 text-xs text-white">Blacklisted</span>} {g.foreign && <span className="rounded bg-slate-700 px-2 text-xs text-white">Foreign</span>}</p>
             <p className="text-slate-500">{g.phone}, {g.foreign ? `Passport ${g.passport}` : `NID ${g.nid}`}</p>
           </div>
           <button className="underline" onClick={() => setHistoryId(g.id)}>History</button>

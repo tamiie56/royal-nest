@@ -57,7 +57,7 @@ export default function CheckIn() {
       <fieldset>
         <legend className="text-sm">Rooms (select more than one for a group)</legend>
         <div className="flex flex-wrap gap-2">{h.rooms.filter(r => r.status === 'AVAILABLE').map(r => (
-          <label key={r.id} className={`cursor-pointer rounded-md border px-3 py-2 text-sm ${picked.includes(r.id) ? 'border-brass bg-amber-100' : 'bg-white'}`}>
+          <label key={r.id} className={`cursor-pointer rounded-md border px-3 py-2 text-sm ${picked.includes(r.id) ? 'border-[#303030] bg-[#303030] text-white' : 'bg-white'}`}>
             <input type="checkbox" className="mr-2" checked={picked.includes(r.id)} onChange={() => setPicked(p => (p.includes(r.id) ? p.filter(x => x !== r.id) : [...p, r.id]))} />
             {r.number}, {r.category}
           </label>))}</div>

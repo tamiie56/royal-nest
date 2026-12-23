@@ -7,12 +7,12 @@ import type { RoomStatus } from '../types'
 
 // Dot colour and badge for each room status
 const look: Partial<Record<RoomStatus, [string, string]>> = {
-  AVAILABLE: ['bg-[#29845a]', 'bg-[#cdfee1] text-[#0c5132]'],
-  OCCUPIED: ['bg-[#005bd3]', 'bg-[#e0f0ff] text-[#00527c]'],
-  DIRTY: ['bg-[#ffb800]', 'bg-[#ffef9d] text-[#4f4700]'],
-  MAINTENANCE: ['bg-[#8a8a8a]', 'bg-[#e3e3e3] text-[#4a4a4a]'],
+  AVAILABLE: ['bg-[#29845a]', 'bg-[#0c6b43] text-white'],
+  OCCUPIED: ['bg-[#005bd3]', 'bg-[#00478f] text-white'],
+  DIRTY: ['bg-[#ffb800]', 'bg-[#9a5b00] text-white'],
+  MAINTENANCE: ['bg-[#8a8a8a]', 'bg-[#4a4a4a] text-white'],
 }
-const fallback: [string, string] = ['bg-[#8051ff]', 'bg-[#ece4ff] text-[#3d1d91]']
+const fallback: [string, string] = ['bg-[#8051ff]', 'bg-[#4b21a8] text-white']
 const card = 'rounded-xl border border-[#e3e3e3] bg-white shadow-sm'
 const title = (s: string) => s[0] + s.slice(1).toLowerCase()
 

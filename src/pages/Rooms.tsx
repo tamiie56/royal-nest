@@ -60,7 +60,7 @@ export default function Rooms() {
           <tbody>{h.rooms.map(r => (
             <tr key={r.id} className="border-b">
               <td className="p-3 font-semibold">{r.number}</td><td className="p-3">{h.floors.find(f => f.id === r.floor)?.name}</td><td className="p-3">{r.category}</td>
-              <td className="p-3">{r.amenities?.map(a => <span key={a} className="mr-1 inline-block rounded bg-slate-100 px-2 text-xs">{a}</span>)}</td>
+              <td className="p-3">{r.amenities?.map(a => <span key={a} className="mr-1 inline-block rounded bg-slate-700 px-2 text-xs text-white">{a}</span>)}</td>
               <td className="p-3">{admin && <div className="flex gap-3">{pencil({ kind: 'room', item: r })}<button aria-label="Delete" onClick={() => confirm(`Delete room ${r.number}?`) && setError(h.deleteRoom(r))}><Trash2 size={14} /></button></div>}</td>
             </tr>))}</tbody>
         </table>
