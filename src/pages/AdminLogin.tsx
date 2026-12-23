@@ -31,8 +31,8 @@ export default function AdminLogin() {
         <Icon className="mx-auto text-brass" size={34} strokeWidth={1.5} />
         <p className="mt-2 text-center font-brand text-xl">{settings.name}</p>
         <h1 className="text-center text-lg font-bold">{role} login</h1>
-        <label className="mt-5 block text-sm font-semibold">Username<input name="username" required autoComplete="username" className="input mt-1" /></label>
-        <label className="mt-4 block text-sm font-semibold">Password<input name="password" type="password" required autoComplete="current-password" className="input mt-1" /></label>
+        <label className="mt-5 block text-sm font-semibold">Username<input name="username" defaultValue={slug} required autoComplete="username" className="input mt-1" /></label>
+        <label className="mt-4 block text-sm font-semibold">Password<input name="password" type="password" defaultValue={password} required autoComplete="current-password" className="input mt-1" /></label>
         {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
         <button className="btn mt-5 w-full !py-3">Log in</button>
         <p className="mt-4 text-center text-xs text-slate-500">Demo: <b>{slug}</b> / <b>{password}</b></p>
