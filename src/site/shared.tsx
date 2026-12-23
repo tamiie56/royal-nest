@@ -19,7 +19,7 @@ export function useCategories() {
   })
 }
 
-export default function Shell({ children, hero }: { children: ReactNode; hero?: boolean }) {
+export function Navbar({ hero }: { hero?: boolean }) {
   const { settings } = useHotel()
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -32,10 +32,8 @@ export default function Shell({ children, hero }: { children: ReactNode; hero?: 
   }, [])
   const links = ['Home', 'Rooms', 'Amenities', 'Gallery', 'Contact']
   const solid = !hero || scrolled || open
-  const heading = 'mb-3 text-xs font-semibold text-gold'
 
   return (
-    <div className="site overflow-x-clip bg-ivory font-body text-slate-700">
       <header className={`${hero ? 'fixed' : 'sticky'} inset-x-0 top-0 z-40 text-white transition-all duration-500 ${solid ? 'bg-midnight/80 shadow-lg backdrop-blur-xl' : ''}`}>
         <nav className="mx-auto grid max-w-7xl grid-cols-[1fr_auto] items-center gap-4 px-4 py-4 lg:grid-cols-[1fr_auto_1fr]">
           <a href="/" className="flex items-center gap-2 font-display text-2xl text-gold">{settings.logo ? <img src={settings.logo} alt="" className="h-7" /> : <Crown />}{settings.name}</a>
@@ -53,6 +51,17 @@ export default function Shell({ children, hero }: { children: ReactNode; hero?: 
           {user ? <button className="text-left" onClick={() => { signOut(); location.assign('/') }}>Sign out</button> : <a href="/signin">Sign In</a>}
         </div>}
       </header>
+  )
+}
+
+export default function Shell({ children, hero }: { children: ReactNode; hero?: boolean }) {
+  const { settings } = useHotel()
+  const links = ['Home', 'Rooms', 'Amenities', 'Gallery', 'Contact']
+  const heading = 'mb-3 text-xs font-semibold text-gold'
+
+  return (
+    <div className="site overflow-x-clip bg-ivory font-body text-slate-700">
+      <Navbar hero={hero} />
       {children}
       <footer className="bg-midnight px-4 py-14 text-sm text-slate-400">
         <motion.div initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }} className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-4">

@@ -31,8 +31,8 @@ createRoot(document.getElementById('root')!).render(
   <React.StrictMode><HotelProvider><BrowserRouter basename={admin ? '/admin' : '/'}>{!admin ? <Routes>
     <Route path="/" element={<Website />} />
     <Route path="book" element={<BookPage />} />
-    <Route path="signin" element={<AuthPage key="in" mode="signin" />} />
-    <Route path="signup" element={<AuthPage key="up" mode="signup" />} />
+    <Route path="signin" element={<AuthPage mode="signin" />} />
+    <Route path="signup" element={<AuthPage mode="signup" />} />
     <Route path="*" element={<Website />} />
   </Routes> : <Routes>
     <Route path="print/:format/:id" element={<PrintBill />} />
