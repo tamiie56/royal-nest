@@ -6,6 +6,7 @@ import { useHotel } from '../context/HotelContext'
 import { day } from '../data/mock'
 import { nextDay } from '../components/ReservationModal'
 import { CtaBanner, Experiences, Faq, Floating, Intro, introPending, Steps, Story, Tilt } from './Extras'
+import { Depth, Ring } from './ThreeD'
 import Shell, { img, useCategories } from './shared'
 
 const amenities = [[Wifi, 'Free Wi-Fi'], [BatteryCharging, '24/7 generator backup'], [Car, 'Parking'], [Snowflake, 'Air conditioning'], [ConciergeBell, 'Room service'], [Cctv, 'CCTV security'], [Shirt, 'Laundry']] as const
@@ -72,12 +73,14 @@ export default function Website() {
         </video>
         <div className="absolute inset-0 bg-gradient-to-b from-midnight/80 via-midnight/40 to-midnight/90" />
         <motion.div style={{ y: heroY, opacity: heroFade }} className="relative mx-auto w-full max-w-6xl pt-20 text-center">
+          <Tilt>
           <motion.p {...rise()} className="mb-4 text-sm font-semibold text-gold">Boutique residential hotel, Bangladesh</motion.p>
           <h1 className="mx-auto max-w-4xl font-display text-5xl leading-tight md:text-7xl">
             {'Where every journey finds its nest'.split(' ').map((word, i) => <motion.span key={i} className="mr-[.25em] inline-block" initial={{ opacity: 0, y: 60, rotateX: -80 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ delay: wait + i * 0.14, duration: 0.7 }}>{word}</motion.span>)}
           </h1>
           <motion.p {...rise(8)} className="mx-auto mt-6 max-w-xl text-slate-200">Calm rooms, warm service and power that stays on through the night.</motion.p>
           <motion.a {...rise(10)} href="#rooms" className="mt-8 inline-block rounded-full border border-gold px-8 py-3 font-semibold text-gold transition hover:bg-gold hover:text-midnight">Explore rooms</motion.a>
+          </Tilt>
         </motion.div>
         <motion.a href="#rooms" aria-label="Scroll down" className="absolute bottom-24 left-1/2 -ml-3 text-gold" animate={{ y: [0, 12, 0] }} transition={{ duration: 1.6, repeat: Infinity }}><ChevronDown /></motion.a>
         <button aria-label={playing ? 'Pause video' : 'Play video'} className="absolute bottom-24 right-4 rounded-full border border-white/40 p-3" onClick={() => (video.current?.paused ? video.current.play() : video.current?.pause())}>{playing ? <Pause size={16} /> : <Play size={16} />}</button>
@@ -96,15 +99,18 @@ export default function Website() {
         </motion.div>
       </div>
 
+      <Depth>
       <section className="mx-auto grid max-w-6xl grid-cols-2 gap-5 px-4 pt-20 md:grid-cols-4">
         {([[rooms.length, '', 'Rooms'], [cats.length, '', 'Room categories'], [floors.length, '', 'Floors'], [24, '/7', 'Front desk care']] as const).map(([n, suffix, label], i) => (
-          <motion.div key={label} {...rise(i, 0, 30, 0.6)} className="rounded-3xl border border-gold/30 bg-white p-6 text-center shadow-lg">
+          <motion.div key={label} initial={{ opacity: 0, rotateY: 90 }} whileInView={{ opacity: 1, rotateY: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.15, duration: 0.8 }} className="rounded-3xl border border-gold/30 bg-white p-6 text-center shadow-lg">
             <p className="font-display text-5xl text-gold"><Count to={n} suffix={suffix} /></p><p className="text-sm">{label}</p>
           </motion.div>))}
       </section>
+      </Depth>
 
-      <Story />
+      <Depth><Story /></Depth>
 
+      <Depth>
       <section id="rooms" className={section}>
         <Heading kicker="Stay with us" text="Rooms and suites" />
         <div className="grid gap-8 md:grid-cols-2">{cats.map((c, i) => (
@@ -123,31 +129,33 @@ export default function Website() {
             </article></Tilt>
           </motion.div>))}</div>
       </section>
+      </Depth>
 
-      <Experiences />
+      <Depth><Experiences /></Depth>
 
+      <Depth>
       <section id="amenities" className={section}>
         <Heading kicker="Comforts" text="Everything you need" />
         <div className="flex flex-wrap justify-center gap-5">{amenities.map(([Icon, label], i) => (
-          <motion.div key={label} {...rise(i % 4, 0, 40, 0.7)} whileHover={{ rotate: i % 2 ? 2 : -2 }} className="w-[calc(50%-.65rem)] md:w-[calc(25%-.95rem)]">
+          <motion.div key={label} initial={{ opacity: 0, rotateX: -90 }} whileInView={{ opacity: 1, rotateX: 0 }} viewport={{ once: true }} transition={{ delay: (i % 4) * 0.12, duration: 0.7 }} whileHover={{ rotateY: 12, scale: 1.05 }} style={{ transformPerspective: 800 }} className="w-[calc(50%-.65rem)] md:w-[calc(25%-.95rem)]">
             <div className={`h-full rounded-2xl border border-gold/20 bg-white p-6 text-center shadow ${glow}`}>
               <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-midnight text-gold"><Icon /></span>
               <p className="text-sm font-semibold text-midnight">{label}</p>
             </div>
           </motion.div>))}</div>
       </section>
+      </Depth>
 
-      <CtaBanner />
+      <Depth><CtaBanner /></Depth>
 
+      <Depth>
       <section id="gallery" className={section}>
         <Heading kicker="A closer look" text="Gallery" />
-        <div className="grid auto-rows-[10rem] grid-flow-dense grid-cols-2 gap-3 md:grid-cols-4">{gallery.map((id, i) => (
-          <motion.button key={id} {...rise(i % 3, 0, 0, 0.75)} className={`group relative overflow-hidden rounded-2xl bg-slate-300 hover:shadow-[0_0_30px_rgba(200,162,74,.5)] ${spans[i]}`} onClick={() => setPhoto(id)}>
-            <img src={img(id)} alt={captions[i]} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
-            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-midnight/90 p-4 text-left font-display text-white transition md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100">{captions[i]}</span>
-          </motion.button>))}</div>
+        <Ring ids={gallery} captions={captions} onPick={setPhoto} />
       </section>
+      </Depth>
 
+      <Depth>
       <section className={section}>
         <Heading kicker="Guest voices" text="Stays to remember" />
         <div className="grid gap-6 md:grid-cols-3">{reviews.map(([text, who, where], i) => (
@@ -159,10 +167,12 @@ export default function Website() {
           </motion.blockquote>))}</div>
         <p className="mt-4 text-center text-xs text-slate-500">Sample reviews for design preview.</p>
       </section>
+      </Depth>
 
-      <Steps />
-      <Faq />
+      <Depth><Steps /></Depth>
+      <Depth><Faq /></Depth>
 
+      <Depth>
       <section id="contact" className={section}>
         <Heading kicker="Find us" text="Visit Royal Nest" />
         <motion.div {...rise(0, 0, 60, 0.92)} className="grid gap-8 rounded-3xl bg-midnight p-8 text-slate-300 shadow-2xl md:grid-cols-2 md:p-12">
@@ -179,6 +189,7 @@ export default function Website() {
           </div>
         </motion.div>
       </section>
+      </Depth>
 
       <AnimatePresence>
         {photo && (
