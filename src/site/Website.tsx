@@ -1,58 +1,111 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, MotionConfig, animate, motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { AnimatePresence, MotionConfig, motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import { BatteryCharging, Car, Cctv, ConciergeBell, Shirt, Snowflake, Users, Wifi, X, MapPin, Phone, Quote, Star, Pause, Play, ChevronDown } from 'lucide-react'
+import { ArrowUpRight, BatteryCharging, Car, Cctv, ConciergeBell, Shirt, Snowflake, Wifi, X, Pause, Play } from 'lucide-react'
 import { useHotel } from '../context/HotelContext'
 import { day } from '../data/mock'
 import { nextDay } from '../components/ReservationModal'
-import { CtaBanner, Experiences, Faq, Floating, Intro, introPending, Steps, Story, Tilt } from './Extras'
-import { Depth, Ring } from './ThreeD'
+import { CtaBanner, Experiences, Faq, Floating, Intro, introPending, Steps } from './Extras'
 import Shell, { img, useCategories } from './shared'
 
 const amenities = [[Wifi, 'Free Wi-Fi'], [BatteryCharging, '24/7 generator backup'], [Car, 'Parking'], [Snowflake, 'Air conditioning'], [ConciergeBell, 'Room service'], [Cctv, 'CCTV security'], [Shirt, 'Laundry']] as const
 const gallery = ['1542314831-068cd1dbfeeb', '1566073771259-6a8506099945', '1551882547-ff40c63fe5fa', '1618773928121-c32242e63f39', '1571896349842-33c89424de2d', '1564501049412-61c2a3083791']
-const captions = ['Arrival', 'Pool and terrace', 'Garden view', 'Restful rooms', 'Leisure', 'Evenings']
-const spans = ['col-span-2 row-span-2', '', 'row-span-2', '', 'col-span-2', 'col-span-2']
+// Free stock clip (Mixkit License). Replace with the hotel's own video.
+const videos = ['https://assets.mixkit.co/videos/9902/9902-720.mp4', 'https://assets.mixkit.co/videos/9902/9902-360.mp4']
 const reviews = [
   ['Arrived late from Chattogram and check-in took only a few minutes. The room was spotless.', 'Mahmudul H.', 'Business trip, Uttara'],
   ['We stayed with our two children. Quiet floor, hot water all morning, and very polite staff.', 'Farhana R.', 'Family stay, Dhanmondi'],
   ['Power went out in the area, but the backup kept the AC and Wi-Fi running while I worked.', 'Sajid K.', 'Remote work, Mirpur'],
 ]
-// Free stock clip (Mixkit License). Replace with the hotel's own video.
-const videos = ['https://assets.mixkit.co/videos/9902/9902-720.mp4', 'https://assets.mixkit.co/videos/9902/9902-360.mp4']
-const rise = (i = 0, x = 0, y = 50, scale = 1) => ({ initial: { opacity: 0, x, y, scale }, whileInView: { opacity: 1, x: 0, y: 0, scale: 1 }, viewport: { once: true, amount: 0.2 }, transition: { duration: 0.8, delay: i * 0.12, ease: 'easeOut' as const } })
-
-function Count({ to, suffix = '' }: { to: number; suffix?: string }) {
-  const ref = useRef<HTMLSpanElement>(null)
-  const seen = useInView(ref, { once: true })
-  const [n, setN] = useState(0)
-  useEffect(() => { if (seen) return animate(0, to, { duration: 1.8, onUpdate: v => setN(Math.round(v)) }).stop }, [seen, to])
-  return <span ref={ref}>{n}{suffix}</span>
-}
-const section = 'mx-auto max-w-6xl scroll-mt-20 px-4 py-20'
-const glow = 'transition duration-500 hover:-translate-y-2 hover:shadow-[0_18px_45px_rgba(200,162,74,.35)]'
-const Heading = ({ kicker, text }: { kicker: string; text: string }) => (
-  <motion.div {...rise()} className="mb-10 text-center">
-    <p className="mb-2 text-sm font-semibold text-gold">{kicker}</p>
-    <h2 className="font-display text-3xl text-midnight md:text-5xl">{text}</h2>
-    <motion.span aria-hidden className="mx-auto mt-4 block h-0.5 w-24 bg-gold" initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 0.9, delay: 0.3 }} />
-  </motion.div>
+const captions = ['Arrival', 'Pool and terrace', 'Garden view', 'Restful rooms', 'Leisure', 'Evenings']
+const huge = 'font-display text-5xl leading-none md:text-8xl'
+const lift = { initial: { y: '110%' }, whileInView: { y: 0 }, viewport: { once: true }, transition: { duration: 0.9, ease: [0.76, 0, 0.24, 1] as const } }
+// Headline that rises out of a mask
+const Title = ({ children }: { children: string }) => (
+  <motion.h2 initial="hide" whileInView="show" viewport={{ once: true }} className={`${huge} overflow-hidden pb-3`}>
+    <motion.span className="block" variants={{ hide: lift.initial, show: lift.whileInView }} transition={lift.transition}>{children}</motion.span>
+  </motion.h2>
 )
 
-export default function Website() {
-  const { settings, rooms, floors } = useHotel()
-  const video = useRef<HTMLVideoElement>(null)
+function Word({ p, range, children }: { p: MotionValue<number>; range: [number, number]; children: string }) {
+  const opacity = useTransform(p, range, [0.12, 1])
+  return <motion.span style={{ opacity }} className="mr-[.28em] inline-block">{children}</motion.span>
+}
+
+// Words light up as the visitor scrolls
+function Statement() {
+  const ref = useRef<HTMLParagraphElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 85%', 'end 45%'] })
+  const words = 'Royal Nest is a residential hotel made for real life. Come for work, family or a short break, and find a clean room, a calm floor and people who help.'.split(' ')
+  return (
+    <p ref={ref} className="mx-auto max-w-5xl px-4 py-32 font-display text-3xl leading-snug md:text-6xl md:leading-tight">
+      {words.map((w, i) => <Word key={i} p={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>{w}</Word>)}
+    </p>
+  )
+}
+
+type Cat = ReturnType<typeof useCategories>[number]
+// Room cards pile on top of each other while scrolling
+function RoomCard({ c, i, n, p, onBook }: { c: Cat; i: number; n: number; p: MotionValue<number>; onBook: () => void }) {
+  const scale = useTransform(p, [i / n, 1], [1, 1 - (n - i - 1) * 0.045])
+  return (
+    <div className="sticky mb-24" style={{ top: 90 + i * 22 }}>
+      <motion.article style={{ scale }} className="group grid h-[72vh] min-h-[30rem] origin-top grid-rows-2 overflow-hidden rounded-[2rem] border border-white/10 bg-[#141C30] shadow-[0_-20px_60px_rgba(0,0,0,.5)] md:grid-cols-[3fr_2fr] md:grid-rows-1">
+        <div className="overflow-hidden"><img src={c.photo} alt={`${c.name} room`} className="h-full w-full object-cover transition duration-1000 group-hover:scale-110" /></div>
+        <div className="flex flex-col justify-between gap-3 p-6 md:p-10">
+          <span className="font-display text-2xl text-gold md:text-6xl">0{i + 1}</span>
+          <div>
+            <h3 className="font-display text-3xl md:text-5xl">{c.name}</h3>
+            <p className="mt-2 text-sm text-slate-400">{c.maxAdults} adults, {c.maxChildren} children · {c.tags.join(' · ')}</p>
+          </div>
+          <div className="flex items-end justify-between border-t border-white/10 pt-4">
+            <p><b className="font-display text-3xl text-gold">৳{c.price}</b><span className="text-sm text-slate-400"> / night</span></p>
+            <button onClick={onBook} className="flex items-center gap-2 rounded-full bg-gold px-6 py-3 text-sm font-extrabold text-midnight transition hover:gap-4">Book Now <ArrowUpRight size={18} /></button>
+          </div>
+        </div>
+      </motion.article>
+    </div>
+  )
+}
+
+// Vertical scrolling drives the photos sideways
+function Film({ onPick }: { onPick: (id: string) => void }) {
+  const ref = useRef<HTMLElement>(null)
   const reduced = useReducedMotion()
-  // Hold the hero headline until the intro curtains open
-  const [wait] = useState(() => (introPending() ? 4.3 : 0.3))
-  const [playing, setPlaying] = useState(!reduced)
-  const { scrollY, scrollYProgress } = useScroll()
-  const heroY = useTransform(scrollY, [0, 600], [0, 140])
-  const heroFade = useTransform(scrollY, [0, 500], [1, 0])
+  const { scrollYProgress } = useScroll({ target: ref })
+  const x = useTransform(scrollYProgress, v => `calc(${-v * 100}% + ${v * 100}vw)`)
+  return (
+    <section id="gallery" ref={ref} className={reduced ? 'py-20' : 'h-[300vh]'}>
+      <div className={reduced ? 'overflow-x-auto' : 'sticky top-0 flex h-screen flex-col justify-center overflow-hidden'}>
+        <div className="px-4 md:px-12"><Title>Look around</Title></div>
+        <motion.div style={reduced ? undefined : { x }} className="mt-8 flex w-max gap-5 px-4 md:px-12">
+          {gallery.map((id, i) => (
+            <button key={id} onClick={() => onPick(id)} className={`group relative h-[52vh] w-[75vw] overflow-hidden rounded-3xl bg-slate-800 md:w-[34vw] ${i % 2 ? 'mt-10' : ''}`}>
+              <img src={img(id)} alt={captions[i]} className="h-full w-full object-cover grayscale-[60%] transition duration-700 group-hover:scale-110 group-hover:grayscale-0" />
+              <span className="absolute bottom-4 left-5 font-display text-2xl text-white">{captions[i]}</span>
+            </button>))}
+        </motion.div>
+      </div>
+    </section>
+  )
+}
+
+export default function Website() {
+  const { settings } = useHotel()
   const cats = useCategories()
   const go = useNavigate()
+  const reduced = useReducedMotion()
+  const video = useRef<HTMLVideoElement>(null)
+  const hero = useRef<HTMLElement>(null)
+  const stack = useRef<HTMLDivElement>(null)
+  const [playing, setPlaying] = useState(!reduced)
+  const [wait] = useState(() => (introPending() ? 4.3 : 0.2))
   const [q, setQ] = useState({ in: day(), out: day(1), a: '2', c: '0' })
   const [photo, setPhoto] = useState('')
+  const heroScroll = useScroll({ target: hero, offset: ['start start', 'end start'] }).scrollYProgress
+  const scale = useTransform(heroScroll, [0, 1], [1, 0.82])
+  const borderRadius = useTransform(heroScroll, [0, 0.6], [0, 48])
+  const stackScroll = useScroll({ target: stack, offset: ['start start', 'end end'] }).scrollYProgress
   useEffect(() => { document.getElementById(location.hash.slice(1))?.scrollIntoView() }, [])
   useEffect(() => {
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setPhoto('')
@@ -60,142 +113,94 @@ export default function Website() {
     return () => window.removeEventListener('keydown', esc)
   }, [])
   const digits = settings.phone.replace(/\D/g, '').replace(/^0/, '880')
+  const field = 'mt-1 block w-full border-b border-white/30 bg-transparent py-1 text-base text-white outline-none [color-scheme:dark] focus:border-gold'
 
   return (
     <MotionConfig reducedMotion="user">
     <Shell hero>
       <Intro />
       <Floating />
-      <motion.div aria-hidden className="fixed inset-x-0 top-0 z-50 h-1 origin-left bg-gold" style={{ scaleX: scrollYProgress }} />
-      <section id="home" className="relative flex min-h-[95vh] items-center overflow-hidden bg-midnight px-4 text-white">
-        <video ref={video} className="absolute inset-0 h-full w-full object-cover" autoPlay={!reduced} muted loop playsInline poster={img('1566073771259-6a8506099945', 1800)} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
-          {videos.map(src => <source key={src} src={src} type="video/mp4" />)}
-        </video>
-        <div className="absolute inset-0 bg-gradient-to-b from-midnight/80 via-midnight/40 to-midnight/90" />
-        <motion.div style={{ y: heroY, opacity: heroFade }} className="relative mx-auto w-full max-w-6xl pt-20 text-center">
-          <Tilt>
-          <motion.p {...rise()} className="mb-4 text-sm font-semibold text-gold">Boutique residential hotel, Bangladesh</motion.p>
-          <h1 className="mx-auto max-w-4xl font-display text-5xl leading-tight md:text-7xl">
-            {'Where every journey finds its nest'.split(' ').map((word, i) => <motion.span key={i} className="mr-[.25em] inline-block" initial={{ opacity: 0, y: 60, rotateX: -80 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ delay: wait + i * 0.14, duration: 0.7 }}>{word}</motion.span>)}
-          </h1>
-          <motion.p {...rise(8)} className="mx-auto mt-6 max-w-xl text-slate-200">Calm rooms, warm service and power that stays on through the night.</motion.p>
-          <motion.a {...rise(10)} href="#rooms" className="mt-8 inline-block rounded-full border border-gold px-8 py-3 font-semibold text-gold transition hover:bg-gold hover:text-midnight">Explore rooms</motion.a>
-          </Tilt>
-        </motion.div>
-        <motion.a href="#rooms" aria-label="Scroll down" className="absolute bottom-24 left-1/2 -ml-3 text-gold" animate={{ y: [0, 12, 0] }} transition={{ duration: 1.6, repeat: Infinity }}><ChevronDown /></motion.a>
-        <button aria-label={playing ? 'Pause video' : 'Play video'} className="absolute bottom-24 right-4 rounded-full border border-white/40 p-3" onClick={() => (video.current?.paused ? video.current.play() : video.current?.pause())}>{playing ? <Pause size={16} /> : <Play size={16} />}</button>
-      </section>
-      <motion.form {...rise(3)} className="relative z-10 mx-4 -mt-20 grid max-w-5xl gap-3 rounded-3xl border border-white/60 bg-white/75 p-5 text-xs font-semibold shadow-2xl backdrop-blur-xl md:grid-cols-5 lg:mx-auto" onSubmit={e => { e.preventDefault(); go(`/book?${new URLSearchParams(q)}`) }}>
-        <label>Check-in<input type="date" required min={day()} className="input" value={q.in} onChange={e => setQ({ ...q, in: e.target.value, out: q.out > e.target.value ? q.out : nextDay(e.target.value || day()) })} /></label>
-        <label>Check-out<input type="date" required min={nextDay(q.in || day())} className="input" value={q.out} onChange={e => setQ({ ...q, out: e.target.value })} /></label>
-        <label>Adults<input type="number" min="1" max="10" required className="input" value={q.a} onChange={e => setQ({ ...q, a: e.target.value })} /></label>
-        <label>Children<input type="number" min="0" max="10" required className="input" value={q.c} onChange={e => setQ({ ...q, c: e.target.value })} /></label>
-        <button className="btn self-end">Check Availability</button>
-      </motion.form>
+      <div className="bg-midnight text-white">
+        <section id="home" ref={hero} className="relative h-screen min-h-[42rem]">
+          <motion.div style={reduced ? undefined : { scale, borderRadius }} className="relative flex h-full flex-col justify-end overflow-hidden px-4 pb-8 md:px-12">
+            <video ref={video} className="absolute inset-0 h-full w-full object-cover" autoPlay={!reduced} muted loop playsInline poster={img('1566073771259-6a8506099945', 1800)} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
+              {videos.map(src => <source key={src} src={src} type="video/mp4" />)}
+            </video>
+            <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/30 to-midnight/50" />
+            <h1 className="relative font-display text-[13vw] leading-[.95] md:text-[8.5vw]">
+              {['Stay quietly.', 'Live royally.'].map((line, i) => <span key={line} className="block overflow-hidden pb-2"><motion.span className={`block ${i ? 'italic text-gold md:pl-[12vw]' : ''}`} initial={{ y: '110%' }} animate={{ y: 0 }} transition={{ delay: wait + i * 0.2, duration: 1, ease: lift.transition.ease }}>{line}</motion.span></span>)}
+            </h1>
+            <motion.form initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: wait + 0.6 }} className="relative mt-6 grid grid-cols-2 gap-4 rounded-3xl border border-white/15 bg-white/10 p-5 text-xs backdrop-blur-xl md:grid-cols-5" onSubmit={e => { e.preventDefault(); go(`/book?${new URLSearchParams(q)}`) }}>
+              <label>Check-in<input type="date" required min={day()} className={field} value={q.in} onChange={e => setQ({ ...q, in: e.target.value, out: q.out > e.target.value ? q.out : nextDay(e.target.value || day()) })} /></label>
+              <label>Check-out<input type="date" required min={nextDay(q.in || day())} className={field} value={q.out} onChange={e => setQ({ ...q, out: e.target.value })} /></label>
+              <label>Adults<input type="number" min="1" max="10" required className={field} value={q.a} onChange={e => setQ({ ...q, a: e.target.value })} /></label>
+              <label>Children<input type="number" min="0" max="10" required className={field} value={q.c} onChange={e => setQ({ ...q, c: e.target.value })} /></label>
+              <button className="col-span-2 rounded-full bg-gold py-3 text-sm font-extrabold text-midnight md:col-span-1">Check Availability</button>
+            </motion.form>
+            <button aria-label={playing ? 'Pause video' : 'Play video'} className="absolute right-4 top-24 rounded-full border border-white/40 p-3" onClick={() => (video.current?.paused ? video.current.play() : video.current?.pause())}>{playing ? <Pause size={16} /> : <Play size={16} />}</button>
+          </motion.div>
+        </section>
 
-      <div aria-hidden className="mt-16 overflow-hidden bg-midnight py-5 font-display text-2xl text-gold">
-        <motion.div className="flex w-max" animate={reduced ? undefined : { x: ['0%', '-50%'] }} transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}>
-          {[0, 1].map(k => <p key={k} className="whitespace-nowrap">{amenities.map(([, label]) => <span key={label} className="px-8">✦ {label}</span>)}</p>)}
-        </motion.div>
+        <Statement />
+
+        <section id="rooms" className="mx-auto max-w-6xl scroll-mt-20 px-4">
+          <Title>Rooms and suites</Title>
+          <div ref={stack} className="mt-12">{cats.map((c, i) => <RoomCard key={c.id} c={c} i={i} n={cats.length} p={stackScroll} onBook={() => go(`/book?category=${encodeURIComponent(c.name)}`)} />)}</div>
+        </section>
+
+        <section id="amenities" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24">
+          <Title>Comforts</Title>
+          <ul className="mt-10 border-t border-white/10">{amenities.map(([Icon, label], i) => (
+            <motion.li key={label} initial={{ opacity: 0, x: i % 2 ? 120 : -120 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.8 }} className="group relative flex items-center gap-5 overflow-hidden border-b border-white/10 px-3 py-6">
+              <span className="absolute inset-0 origin-left scale-x-0 bg-gold transition-transform duration-500 group-hover:scale-x-100" />
+              <span className="relative text-sm text-slate-500 group-hover:text-midnight">0{i + 1}</span>
+              <span className="relative font-display text-2xl transition-all duration-500 group-hover:translate-x-4 group-hover:text-midnight md:text-4xl">{label}</span>
+              <Icon className="relative ml-auto text-gold transition duration-500 group-hover:rotate-12 group-hover:scale-150 group-hover:text-midnight" />
+            </motion.li>))}</ul>
+        </section>
+
+        <Film onPick={setPhoto} />
+        <Experiences />
+
+        <section className="overflow-hidden py-24">
+          <div className="px-4 md:px-12"><Title>Guest voices</Title></div>
+          <motion.div className="mt-10 flex w-max" animate={reduced ? undefined : { x: ['0%', '-50%'] }} transition={{ duration: 35, repeat: Infinity, ease: 'linear' }}>
+            {[...reviews, ...reviews, ...reviews, ...reviews].map(([text, who, where], i) => (
+              <blockquote key={i} className="mr-5 w-80 shrink-0 rounded-3xl border border-white/10 bg-white/5 p-7 md:w-[28rem]">
+                <p className="text-gold">★★★★★</p><p className="my-4 font-display text-xl">{text}</p><footer className="text-sm text-slate-400">{who}, {where}</footer>
+              </blockquote>))}
+          </motion.div>
+          <p className="mt-4 text-center text-xs text-slate-500">Sample reviews for design preview.</p>
+        </section>
       </div>
 
-      <Depth>
-      <section className="mx-auto grid max-w-6xl grid-cols-2 gap-5 px-4 pt-20 md:grid-cols-4">
-        {([[rooms.length, '', 'Rooms'], [cats.length, '', 'Room categories'], [floors.length, '', 'Floors'], [24, '/7', 'Front desk care']] as const).map(([n, suffix, label], i) => (
-          <motion.div key={label} initial={{ opacity: 0, rotateY: 90 }} whileInView={{ opacity: 1, rotateY: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.15, duration: 0.8 }} className="rounded-3xl border border-gold/30 bg-white p-6 text-center shadow-lg">
-            <p className="font-display text-5xl text-gold"><Count to={n} suffix={suffix} /></p><p className="text-sm">{label}</p>
-          </motion.div>))}
-      </section>
-      </Depth>
+      <div className="-mt-6 rounded-t-[2.5rem] bg-ivory"><Steps /><Faq /></div>
+      <CtaBanner />
 
-      <Depth><Story /></Depth>
-
-      <Depth>
-      <section id="rooms" className={section}>
-        <Heading kicker="Stay with us" text="Rooms and suites" />
-        <div className="grid gap-8 md:grid-cols-2">{cats.map((c, i) => (
-          <motion.div key={c.id} {...rise(i % 2, i % 2 ? 90 : -90, 0)}>
-            <Tilt><article className={`group overflow-hidden rounded-3xl bg-white shadow-lg ${glow}`}>
-              <div className="relative h-72 overflow-hidden bg-slate-300">
-                <img src={c.photo} alt={`${c.name} room`} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
-                <span className="absolute left-4 top-4 rounded-full bg-midnight/80 px-3 py-1 text-xs text-gold backdrop-blur">{c.name}</span>
-                <span className="absolute right-4 top-4 flex items-center gap-1 rounded-full bg-white/90 px-3 py-1 text-xs"><Users size={14} />{c.maxAdults} adults, {c.maxChildren} children</span>
-              </div>
-              <div className="space-y-3 p-6">
-                <h3 className="font-display text-2xl text-midnight">{c.name}</h3>
-                <p className="flex flex-wrap gap-2">{c.tags.map(t => <span key={t} className="rounded-full border border-gold/50 px-3 py-0.5 text-xs">{t}</span>)}</p>
-                <div className="flex items-center justify-between border-t pt-4"><p><b className="font-display text-3xl text-gold">৳{c.price}</b> <span className="text-sm">/ night</span></p><button className="btn" onClick={() => go(`/book?category=${encodeURIComponent(c.name)}`)}>Book Now</button></div>
-              </div>
-            </article></Tilt>
-          </motion.div>))}</div>
-      </section>
-      </Depth>
-
-      <Depth><Experiences /></Depth>
-
-      <Depth>
-      <section id="amenities" className={section}>
-        <Heading kicker="Comforts" text="Everything you need" />
-        <div className="flex flex-wrap justify-center gap-5">{amenities.map(([Icon, label], i) => (
-          <motion.div key={label} initial={{ opacity: 0, rotateX: -90 }} whileInView={{ opacity: 1, rotateX: 0 }} viewport={{ once: true }} transition={{ delay: (i % 4) * 0.12, duration: 0.7 }} whileHover={{ rotateY: 12, scale: 1.05 }} style={{ transformPerspective: 800 }} className="w-[calc(50%-.65rem)] md:w-[calc(25%-.95rem)]">
-            <div className={`h-full rounded-2xl border border-gold/20 bg-white p-6 text-center shadow ${glow}`}>
-              <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-midnight text-gold"><Icon /></span>
-              <p className="text-sm font-semibold text-midnight">{label}</p>
-            </div>
-          </motion.div>))}</div>
-      </section>
-      </Depth>
-
-      <Depth><CtaBanner /></Depth>
-
-      <Depth>
-      <section id="gallery" className={section}>
-        <Heading kicker="A closer look" text="Gallery" />
-        <Ring ids={gallery} captions={captions} onPick={setPhoto} />
-      </section>
-      </Depth>
-
-      <Depth>
-      <section className={section}>
-        <Heading kicker="Guest voices" text="Stays to remember" />
-        <div className="grid gap-6 md:grid-cols-3">{reviews.map(([text, who, where], i) => (
-          <motion.blockquote key={who} {...rise(i, 0, 80)} whileHover={{ y: -10 }} className="rounded-3xl bg-white p-7 shadow-xl shadow-slate-200">
-            <Quote className="mb-3 text-gold" />
-            <div role="img" aria-label="5 out of 5 stars" className="mb-3 flex gap-1 text-gold">{[1, 2, 3, 4, 5].map(n => <Star key={n} size={16} fill="currentColor" />)}</div>
-            <p>{text}</p>
-            <footer className="mt-4 text-sm"><b className="text-midnight">{who}</b><br />{where}</footer>
-          </motion.blockquote>))}</div>
-        <p className="mt-4 text-center text-xs text-slate-500">Sample reviews for design preview.</p>
-      </section>
-      </Depth>
-
-      <Depth><Steps /></Depth>
-      <Depth><Faq /></Depth>
-
-      <Depth>
-      <section id="contact" className={section}>
-        <Heading kicker="Find us" text="Visit Royal Nest" />
-        <motion.div {...rise(0, 0, 60, 0.92)} className="grid gap-8 rounded-3xl bg-midnight p-8 text-slate-300 shadow-2xl md:grid-cols-2 md:p-12">
-          <motion.div {...rise(2, -50, 0)} className="space-y-4">
-            <p className="flex gap-3"><MapPin className="shrink-0 text-gold" />{settings.address || 'Hotel address will appear here.'}</p>
-            <p className="flex gap-3"><Phone className="shrink-0 text-gold" />{settings.phone ? <a href={`tel:${settings.phone}`}>{settings.phone}</a> : 'Phone number will appear here.'}</p>
-            <div className="flex flex-wrap gap-3 pt-2">
-              {digits && <a className="rounded-full bg-gold px-5 py-2 font-semibold text-midnight" href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer">Chat on WhatsApp</a>}
-              {settings.address && <a className="rounded-full border border-gold px-5 py-2 text-gold" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address)}`} target="_blank" rel="noreferrer">Get directions</a>}
-            </div>
-          </motion.div>
-          <div className="flex flex-col justify-center gap-3">
-            {[`Check-in from ${settings.checkInTime}`, `Check-out by ${settings.checkOutTime}`, 'NID or passport required'].map((x, i) => <motion.span key={x} {...rise(i + 2, 50, 0)} className="rounded-full border border-white/15 bg-white/5 px-5 py-3 text-center">{x}</motion.span>)}
+      <section id="contact" className="scroll-mt-20 bg-midnight px-4 py-24 text-white">
+        <div className="mx-auto max-w-6xl">
+          <Title>Come find us</Title>
+          <div className="mt-10 grid gap-5 md:grid-cols-3">{[
+            ['Address', settings.address || 'Hotel address will appear here.'],
+            ['Phone', settings.phone || 'Phone number will appear here.'],
+            ['Your stay', `Check-in from ${settings.checkInTime}, check-out by ${settings.checkOutTime}. NID or passport required.`],
+          ].map(([label, text], i) => (
+            <motion.div key={label} initial={{ opacity: 0, y: 60 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.15 }} whileHover={{ y: -8 }} className="rounded-3xl border border-white/10 bg-white/5 p-7 hover:border-gold">
+              <p className="mb-2 text-sm text-gold">{label}</p><p className="font-display text-xl">{text}</p>
+            </motion.div>))}</div>
+          <div className="mt-8 flex flex-wrap gap-3">
+            {digits && <a className="rounded-full bg-gold px-6 py-3 font-semibold text-midnight" href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer">Chat on WhatsApp</a>}
+            {settings.phone && <a className="rounded-full border border-gold px-6 py-3 text-gold" href={`tel:${settings.phone}`}>Call us</a>}
+            {settings.address && <a className="rounded-full border border-gold px-6 py-3 text-gold" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address)}`} target="_blank" rel="noreferrer">Get directions</a>}
           </div>
-        </motion.div>
+        </div>
       </section>
-      </Depth>
 
       <AnimatePresence>
         {photo && (
           <motion.div role="dialog" aria-modal="true" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center bg-midnight/95 p-4" onClick={() => setPhoto('')}>
             <button aria-label="Close" className="absolute right-4 top-4 text-white"><X /></button>
-            <motion.img initial={{ scale: 0.9 }} animate={{ scale: 1 }} exit={{ scale: 0.9 }} src={img(photo, 1600)} alt="Enlarged hotel photo" className="max-h-full max-w-full rounded-xl" />
+            <motion.img initial={{ scale: 0.8 }} animate={{ scale: 1 }} exit={{ scale: 0.8 }} src={img(photo, 1600)} alt="Enlarged hotel photo" className="max-h-full max-w-full rounded-xl" />
           </motion.div>
         )}
       </AnimatePresence>
