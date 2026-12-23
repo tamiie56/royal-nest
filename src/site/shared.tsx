@@ -5,6 +5,8 @@ import { getUser, signOut } from './auth'
 import { useHotel } from '../context/HotelContext'
 
 // Placeholder photos: replace with the hotel's own pictures
+// Free stock clip (Mixkit License). Replace with the hotel's own video.
+export const videos = ['https://assets.mixkit.co/videos/9902/9902-720.mp4', 'https://assets.mixkit.co/videos/9902/9902-360.mp4']
 export const img = (id: string, w = 900) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=75`
 const roomPhotos = ['1631049307264-da0ec9d70304', '1611892440504-42a792e24d32', '1590490360182-c33d57733427', '1582719478250-c89cae4dc85b']
 export const roomPhoto = (i: number) => img(roomPhotos[i % roomPhotos.length])
@@ -59,7 +61,14 @@ export default function Shell({ children, hero }: { children: ReactNode; hero?: 
           <div><p className={heading}>Contact</p><p>{settings.address || 'Address coming soon'}</p><p>{settings.phone}</p></div>
           <div><p className={heading}>Your stay</p><a href="/book" className="block py-1 hover:text-gold">Book a room</a><a href="/signin" className="block py-1 hover:text-gold">Sign in</a></div>
         </motion.div>
-        <div className="mx-auto mt-10 flex max-w-6xl justify-between border-t border-white/10 pt-5 text-xs"><span>© {new Date().getFullYear()} {settings.name}</span><a href="/admin" className="hover:text-gold">Staff Portal</a></div>
+        <div className="mx-auto mt-10 flex max-w-6xl flex-col items-center gap-4 border-t border-white/10 pt-6 text-center text-sm text-slate-300 lg:flex-row lg:justify-between">
+          <p className="flex flex-wrap justify-center gap-3">
+            {['Privacy Policy', 'Terms & Condition', 'Refund Policy'].map((label, i) => (
+              <span key={label} className="flex gap-3">{i > 0 && <span aria-hidden>/</span>}{label}</span>))}
+          </p>
+          <p>© {new Date().getFullYear()} {settings.name}</p>
+          <p>System Design &amp; Developed By : <a href="https://regantoitsolution.com/" target="_blank" rel="noreferrer" className="font-extrabold text-white underline underline-offset-4 hover:text-gold">Reganto IT Solution</a></p>
+        </div>
       </footer>
     </div>
   )
