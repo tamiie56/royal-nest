@@ -67,10 +67,10 @@ export default function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
             <AnimatePresence initial={false}>
               {up && (
                 <motion.div key="extra" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.45, ease: [0.4, 0, 0.2, 1] }} className="!mt-0 overflow-hidden">
-                  <div className="space-y-5 pt-5">
+                  <motion.div initial="hidden" animate="show" className="space-y-5 pt-5">
                     <Field label="Full name" name="name" autoComplete="name" />
                     <Field label="Phone" name="phone" type="tel" pattern="[+0-9 \-]{7,16}" autoComplete="tel" />
-                  </div>
+                  </motion.div>
                 </motion.div>
               )}
             </AnimatePresence>
