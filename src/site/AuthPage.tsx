@@ -16,7 +16,10 @@ export default function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
     <Shell>
       <main className="mx-auto min-h-[70vh] max-w-sm px-4 py-12">
         <form className="space-y-3 rounded-xl border-t-4 border-brass bg-white p-6 shadow" onSubmit={submit}>
-          <h1 className="font-brand text-3xl text-navy">{up ? 'Create account' : 'Sign in'}</h1>
+          <div className="grid grid-cols-2 rounded-full bg-slate-100 p-1 text-center text-sm font-semibold">
+            {[['/signin', 'Sign in', !up], ['/signup', 'Sign up', up]].map(([href, label, on]) => <a key={String(href)} href={String(href)} aria-current={on ? 'page' : undefined} className={`rounded-full py-2 ${on ? 'bg-midnight text-white' : ''}`}>{label}</a>)}
+          </div>
+          <h1 className="font-brand text-3xl text-navy">{up ? 'Create account' : 'Welcome back'}</h1>
           {up && <>
             <input name="name" required placeholder="Full name" className="input" />
             <input name="phone" type="tel" required pattern="[+0-9 \-]{7,16}" placeholder="Phone" className="input" />
@@ -25,7 +28,6 @@ export default function AuthPage({ mode }: { mode: 'signin' | 'signup' }) {
           <input name="password" type="password" required minLength={up ? 8 : undefined} autoComplete={up ? 'new-password' : 'current-password'} placeholder={up ? 'Password (8 characters or more)' : 'Password'} className="input" />
           {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
           <button className="btn w-full">{up ? 'Sign up' : 'Sign in'}</button>
-          <p className="text-center text-sm">{up ? 'Already have an account? ' : 'New here? '}<a className="font-semibold underline" href={up ? '/signin' : '/signup'}>{up ? 'Sign in' : 'Sign up'}</a></p>
         </form>
         <p className="mt-6 text-center"><a href="/admin" className="text-xs text-slate-500 underline">Admin Panel</a></p>
       </main>
