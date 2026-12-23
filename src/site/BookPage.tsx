@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { isWeekend, uid, useHotel } from '../context/HotelContext'
 import { day } from '../data/mock'
 import { nextDay } from '../components/ReservationModal'
+import { downloadInvoice } from './invoicePdf'
 import { getUser } from './auth'
 import Shell, { useCategories } from './shared'
 
@@ -48,7 +49,10 @@ export default function BookPage() {
             <p>Your reference ID is</p><p className="text-2xl font-extrabold text-navy">{done.ref}</p>
             <p>{done.summary}</p>
             <p className="text-sm text-slate-500">This booking is tentative until the hotel confirms it by phone. Please save the reference ID.</p>
-            <a className="btn inline-block" href="/">Back to home</a>
+            <div className="flex flex-wrap justify-center gap-2">
+              {h.reservations.filter(r => r.id === done.ref).map(r => <button key={r.id} className="btn" onClick={() => downloadInvoice(r, h)}>Download invoice (PDF)</button>)}
+              <a className="btn inline-block" href="/">Back to home</a>
+            </div>
           </div>
         ) : (
           <form className="space-y-3 rounded-xl bg-white p-6 shadow" onSubmit={e => {
@@ -96,7 +100,7 @@ export default function BookPage() {
         {!!mine.length && (
           <section className="mt-6 space-y-2 rounded-xl bg-white p-6 shadow">
             <h2 className="font-brand text-2xl text-navy">My bookings</h2>
-            {mine.map(r => <p key={r.id} className="border-t pt-2 text-sm"><b>{r.id}</b>, {r.checkIn} to {r.checkOut}. {r.status}{r.advance ? `, advance ৳${r.advance}` : ''}</p>)}
+            {mine.map(r => <p key={r.id} className="border-t pt-2 text-sm"><b>{r.id}</b>, {r.checkIn} to {r.checkOut}. {r.status}{r.advance ? `, advance ৳${r.advance}` : ''} <button className="ml-2 underline" onClick={() => downloadInvoice(r, h)}>Invoice PDF</button></p>)}
           </section>
         )}
       </main>

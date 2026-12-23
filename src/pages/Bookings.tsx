@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import Modal from '../components/Modal'
+import { downloadInvoice } from '../site/invoicePdf'
 import ReservationModal from '../components/ReservationModal'
 import { useHotel } from '../context/HotelContext'
 import { day } from '../data/mock'
@@ -40,6 +41,7 @@ export default function Bookings() {
               {r.source === 'Website' && <p className="text-slate-500">Ref {r.id}{r.email && `, ${r.email}`}{r.adults ? `, ${r.adults} adults, ${r.children ?? 0} children` : ''}{r.request && `. Request: ${r.request}`}</p>}
               {r.status === 'Cancelled' && <p className="text-slate-500">Refund ৳{r.refund ?? 0}. {r.note}</p>}
             </div>
+            <button className="underline" onClick={() => downloadInvoice(r, h)}>Invoice PDF</button>
             {open && <>
               {r.status === 'Tentative' && <button className="btn" onClick={() => h.setResStatus(r.id, 'Confirmed')}>Confirm booking</button>}
               <button className="underline" onClick={() => setEditId(r.id)}>Edit</button>
