@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, NavLink, Outlet } from 'react-router-dom'
+import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { BarChart3, BedDouble, Brush, CalendarCheck, ClipboardList, CalendarDays, Clock, Crown, Settings, Wrench, FileText, Receipt, DoorOpen, LayoutDashboard, ExternalLink, RotateCcw, ChevronsUpDown, Users, Wallet } from 'lucide-react'
 import { useHotel } from '../context/HotelContext'
 import type { Role } from '../types'
@@ -28,6 +28,7 @@ const nav = [
 
 export default function Layout() {
   const { role, reset, settings } = useHotel()
+  const { pathname } = useLocation()
   const [hidden, setHidden] = useState(false)
   const [open, setOpen] = useState(false)
   const [switching, setSwitching] = useState(false)
@@ -40,6 +41,8 @@ export default function Layout() {
       <Icon size={17} className="shrink-0" /><span>{label}</span>
     </NavLink>
   )
+  // The longest matching menu path names the current page, so /billing/123 still reads Billing
+  const page = nav.filter(n => pathname === n.to || pathname.startsWith(`${n.to}/`)).sort((a, b) => b.to.length - a.to.length)[0]
   // The brand button opens the drawer on phones and hides or shows the sidebar on wider screens
   const toggle = () => window.matchMedia('(min-width: 768px)').matches ? setHidden(!hidden) : setOpen(!open)
   return (
@@ -52,6 +55,10 @@ export default function Layout() {
           </button>
         </div>
         <div className="flex min-w-0 flex-1 items-center gap-3 border-b border-[#d4d4d4] px-4">
+          <nav aria-label="Breadcrumb" className="hidden shrink-0 items-center gap-2 whitespace-nowrap md:flex">
+            <Link to="/" className="text-[#616161] hover:text-[#1a1a1a]">Main Menu</Link>
+            {page && <><span aria-hidden="true" className="text-[#8a8a8a]">&gt;</span><span aria-current="page" className="font-semibold text-[#1a1a1a]">{page.label}</span></>}
+          </nav>
           <TopTools pages={nav.filter(n => n.roles.includes(role)).map(n => ({ to: n.to, label: n.label }))} />
           <div className="flex items-center gap-2">
             <button className="flex items-center gap-2 rounded-lg border border-[#d4d4d4] py-1 pl-1 pr-2 hover:bg-[#f1f1f1]" aria-label="Switch role" onClick={() => setSwitching(true)}>

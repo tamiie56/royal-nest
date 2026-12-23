@@ -22,7 +22,6 @@ export default function ActiveStays() {
       <div className="grid gap-3 xl:grid-cols-2">
       {active.map(b => {
         const bill = h.balance(b)
-        const fee = Math.round(b.rate / 2)
         return (
           <div key={b.id} className="space-y-2 rounded-lg bg-white p-4 text-sm">
             <p className="font-semibold">Room {num(b.roomId)}, {h.guests.find(g => g.id === b.guestId)?.name}
@@ -33,9 +32,9 @@ export default function ActiveStays() {
               <Link className="btn" to={`/billing/${b.id}`}>Folio and check-out</Link>
               <button className="btn" onClick={() => open('transfer', b.id)}>Room transfer</button>
               <button className="btn" onClick={() => open('extend', b.id)}>Extend stay</button>
-              {['Early check-in fee', 'Late check-out fee'].map(label => (
+              {([['Early check-in fee', h.settings.earlyFee], ['Late check-out fee', h.settings.lateFee]] as const).map(([label, percent]) => { const fee = Math.round((b.rate * percent) / 100); return fee > 0 && (
                 <button key={label} className="btn !bg-brass !text-navy" disabled={h.folio.some(f => f.bookingId === b.id && f.description === label)}
-                  onClick={() => confirm(`Add ${label.toLowerCase()} of ৳${fee}?`) && h.addCharge(b.id, label, fee)}>{label} ৳{fee}</button>))}
+                  onClick={() => confirm(`Add ${label.toLowerCase()} of ৳${fee}?`) && h.addCharge(b.id, label, fee)}>{label} ৳{fee}</button>) })}
             </div>
           </div>)
       })}

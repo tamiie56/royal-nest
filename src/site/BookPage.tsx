@@ -31,7 +31,13 @@ export default function BookPage() {
   return (
     <Shell>
       <main className="mx-auto min-h-[70vh] max-w-2xl px-4 py-10">
-        {done ? (
+        {!h.settings.onlineBooking ? (
+          <div className="space-y-2 rounded-xl bg-white p-6 text-center shadow">
+            <h1 className="font-brand text-3xl text-navy">Online booking is closed</h1>
+            <p>Please call the hotel to book a room. {h.settings.phone}</p>
+            <a className="btn inline-block" href="/">Back to home</a>
+          </div>
+        ) : done ? (
           <div role="status" className="space-y-3 rounded-xl border-t-4 border-brass bg-white p-6 text-center shadow">
             <h1 className="font-brand text-3xl text-navy">Booking request received</h1>
             <p>Your reference ID is</p><p className="text-2xl font-extrabold text-navy">{done.ref}</p>

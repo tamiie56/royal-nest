@@ -17,7 +17,7 @@ export interface MaintenanceTicket { id: string; roomId: string; issue: string; 
 export interface LostFoundItem { id: string; roomId: string; item: string; foundOn: string; returned: boolean }
 export interface Shift { id: string; staff: string; role: Role; start: string; end?: string; openingCash: number; expected?: number; handedOver?: number }
 export interface AuditLog { id: string; at: string; role: Role; action: string }
-export interface Settings { name: string; logo: string; address: string; phone: string; checkInTime: string; checkOutTime: string; vat: number; footer: string }
+export interface Settings { name: string; logo: string; address: string; phone: string; checkInTime: string; checkOutTime: string; vat: number; footer: string; email: string; bin: string; bkash: string; nagad: string; bank: string; receiptNote: string; signatures: boolean; earlyFee: number; lateFee: number; deposit: number; onlineBooking: boolean }
 export interface HotelData {
   settings: Settings
   reservations: Reservation[]; floors: Floor[]; categories: Category[]; rooms: Room[]; guests: Guest[]; bookings: Booking[]; folio: FolioItem[]; payments: Payment[]; expenses: Expense[]

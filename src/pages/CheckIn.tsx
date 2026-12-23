@@ -18,7 +18,7 @@ export default function CheckIn() {
   const [source, setSource] = useState<Source>('Walk-in')
   const [method, setMethod] = useState<PayMethod>('Cash')
   const [advance, setAdvance] = useState('')
-  const [deposit, setDeposit] = useState('')
+  const [deposit, setDeposit] = useState(h.settings.deposit ? String(h.settings.deposit) : '')
   const [error, setError] = useState('')
   const loadReservation = (id: string) => {
     const r = h.reservations.find(x => x.id === id)
