@@ -5,6 +5,7 @@ import { BatteryCharging, Car, Cctv, ConciergeBell, Shirt, Snowflake, Users, Wif
 import { useHotel } from '../context/HotelContext'
 import { day } from '../data/mock'
 import { nextDay } from '../components/ReservationModal'
+import { CtaBanner, Experiences, Faq, Floating, Intro, Steps, Story, Tilt } from './Extras'
 import Shell, { img, useCategories } from './shared'
 
 const amenities = [[Wifi, 'Free Wi-Fi'], [BatteryCharging, '24/7 generator backup'], [Car, 'Parking'], [Snowflake, 'Air conditioning'], [ConciergeBell, 'Room service'], [Cctv, 'CCTV security'], [Shirt, 'Laundry']] as const
@@ -60,6 +61,8 @@ export default function Website() {
   return (
     <MotionConfig reducedMotion="user">
     <Shell hero>
+      <Intro />
+      <Floating />
       <motion.div aria-hidden className="fixed inset-x-0 top-0 z-50 h-1 origin-left bg-gold" style={{ scaleX: scrollYProgress }} />
       <section id="home" className="relative flex min-h-[95vh] items-center overflow-hidden bg-midnight px-4 text-white">
         <video ref={video} className="absolute inset-0 h-full w-full object-cover" autoPlay={!reduced} muted loop playsInline poster={img('1566073771259-6a8506099945', 1800)} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
@@ -98,11 +101,13 @@ export default function Website() {
           </motion.div>))}
       </section>
 
+      <Story />
+
       <section id="rooms" className={section}>
         <Heading kicker="Stay with us" text="Rooms and suites" />
         <div className="grid gap-8 md:grid-cols-2">{cats.map((c, i) => (
           <motion.div key={c.id} {...rise(i % 2, i % 2 ? 90 : -90, 0)}>
-            <article className={`group overflow-hidden rounded-3xl bg-white shadow-lg ${glow}`}>
+            <Tilt><article className={`group overflow-hidden rounded-3xl bg-white shadow-lg ${glow}`}>
               <div className="relative h-72 overflow-hidden bg-slate-300">
                 <img src={c.photo} alt={`${c.name} room`} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-110" />
                 <span className="absolute left-4 top-4 rounded-full bg-midnight/80 px-3 py-1 text-xs text-gold backdrop-blur">{c.name}</span>
@@ -113,9 +118,11 @@ export default function Website() {
                 <p className="flex flex-wrap gap-2">{c.tags.map(t => <span key={t} className="rounded-full border border-gold/50 px-3 py-0.5 text-xs">{t}</span>)}</p>
                 <div className="flex items-center justify-between border-t pt-4"><p><b className="font-display text-3xl text-gold">৳{c.price}</b> <span className="text-sm">/ night</span></p><button className="btn" onClick={() => go(`/book?category=${encodeURIComponent(c.name)}`)}>Book Now</button></div>
               </div>
-            </article>
+            </article></Tilt>
           </motion.div>))}</div>
       </section>
+
+      <Experiences />
 
       <section id="amenities" className={section}>
         <Heading kicker="Comforts" text="Everything you need" />
@@ -127,6 +134,8 @@ export default function Website() {
             </div>
           </motion.div>))}</div>
       </section>
+
+      <CtaBanner />
 
       <section id="gallery" className={section}>
         <Heading kicker="A closer look" text="Gallery" />
@@ -148,6 +157,9 @@ export default function Website() {
           </motion.blockquote>))}</div>
         <p className="mt-4 text-center text-xs text-slate-500">Sample reviews for design preview.</p>
       </section>
+
+      <Steps />
+      <Faq />
 
       <section id="contact" className={section}>
         <Heading kicker="Find us" text="Visit Royal Nest" />
