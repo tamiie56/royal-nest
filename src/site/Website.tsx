@@ -123,7 +123,7 @@ export default function Website() {
     return () => window.removeEventListener('keydown', esc)
   }, [])
   const digits = settings.phone.replace(/\D/g, '').replace(/^0/, '880')
-  const field = 'block w-full border-b border-transparent bg-transparent text-sm font-semibold text-midnight outline-none [color-scheme:light] focus:border-gold'
+  const field = 'mt-1 block w-full border-b border-transparent bg-transparent text-lg md:text-xl font-semibold text-midnight outline-none [color-scheme:light] focus:border-gold'
 
   return (
     <MotionConfig reducedMotion="user">
@@ -137,15 +137,15 @@ export default function Website() {
               {videos.map(src => <source key={src} src={src} type="video/mp4" />)}
             </video>
             <div className="absolute inset-0 bg-gradient-to-t from-midnight via-midnight/30 to-midnight/50" />
-            <h1 className="relative font-display text-[13vw] leading-[.95] md:mb-[9vh] md:text-[min(8.5vw,17vh)]">
+            <h1 className="relative font-display text-[13vw] leading-[.95] md:mb-[5vh] md:text-[min(8.5vw,17vh)]">
               {['Stay quietly.', 'Live royally'].map((line, i) => <span key={line} className="-mb-[.08em] block overflow-hidden pb-[.14em] pr-[.08em]"><motion.span className={`block ${i ? 'italic text-gold md:pl-[12vw]' : ''}`} initial={{ y: '110%' }} animate={{ y: 0 }} transition={{ delay: wait + i * 0.2, duration: 1, ease: lift.transition.ease }}>{line}</motion.span></span>)}
             </h1>
-            <motion.form initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: wait + 0.6 }} className="relative mt-6 grid w-full max-w-4xl grid-cols-2 self-center overflow-hidden rounded-lg bg-ivory text-[11px] font-semibold text-slate-500 shadow-2xl md:grid-cols-[1.4fr_1.4fr_.8fr_.8fr_auto] md:divide-x md:divide-slate-200" onSubmit={e => { e.preventDefault(); go(`/book?${new URLSearchParams(q)}`) }}>
-              <label className="px-4 py-2.5">Check-in<input type="date" required min={day()} className={field} value={q.in} onChange={e => setQ({ ...q, in: e.target.value, out: q.out > e.target.value ? q.out : nextDay(e.target.value || day()) })} /></label>
-              <label className="px-4 py-2.5">Check-out<input type="date" required min={nextDay(q.in || day())} className={field} value={q.out} onChange={e => setQ({ ...q, out: e.target.value })} /></label>
-              <label className="px-4 py-2.5">Adults<input type="number" min="1" max="10" required className={field} value={q.a} onChange={e => setQ({ ...q, a: e.target.value })} /></label>
-              <label className="px-4 py-2.5">Children<input type="number" min="0" max="10" required className={field} value={q.c} onChange={e => setQ({ ...q, c: e.target.value })} /></label>
-              <button className="col-span-2 bg-gold px-7 py-3 text-sm font-extrabold text-midnight transition hover:brightness-110 md:col-span-1">Check Availability</button>
+            <motion.form initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: wait + 0.6 }} aria-label="Check room availability" className="relative mt-6 grid w-full max-w-6xl grid-cols-2 self-center overflow-hidden rounded-2xl bg-ivory text-sm font-semibold text-slate-500 shadow-2xl ring-4 ring-gold/40 md:grid-cols-[1.4fr_1.4fr_.8fr_.8fr_auto] md:divide-x md:divide-slate-200" onSubmit={e => { e.preventDefault(); go(`/book?${new URLSearchParams(q)}`) }}>
+              <label className="px-4 py-3 md:px-7 md:py-6">Check-in<input type="date" required min={day()} className={field} value={q.in} onChange={e => setQ({ ...q, in: e.target.value, out: q.out > e.target.value ? q.out : nextDay(e.target.value || day()) })} /></label>
+              <label className="px-4 py-3 md:px-7 md:py-6">Check-out<input type="date" required min={nextDay(q.in || day())} className={field} value={q.out} onChange={e => setQ({ ...q, out: e.target.value })} /></label>
+              <label className="px-4 py-3 md:px-7 md:py-6">Adults<input type="number" min="1" max="10" required className={field} value={q.a} onChange={e => setQ({ ...q, a: e.target.value })} /></label>
+              <label className="px-4 py-3 md:px-7 md:py-6">Children<input type="number" min="0" max="10" required className={field} value={q.c} onChange={e => setQ({ ...q, c: e.target.value })} /></label>
+              <button className="col-span-2 bg-gold px-7 py-4 text-base font-extrabold md:px-12 md:text-lg text-midnight transition hover:brightness-110 md:col-span-1">Check Availability</button>
             </motion.form>
             <button aria-label={playing ? 'Pause video' : 'Play video'} className="absolute right-4 top-24 rounded-full border border-white/40 p-3" onClick={() => (video.current?.paused ? video.current.play() : video.current?.pause())}>{playing ? <Pause size={16} /> : <Play size={16} />}</button>
           </motion.div>

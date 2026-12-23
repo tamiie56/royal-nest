@@ -33,19 +33,26 @@ export default function Calendar() {
       <div className="overflow-x-auto rounded-lg bg-white">
         <div className="min-w-[46rem] text-xs">
           <div className="flex border-b">
-            <div className="sticky left-0 z-10 w-16 shrink-0 bg-white p-2 font-semibold">Room</div>
-            <div className="grid flex-1" style={cols}>{dates.map(d => <div key={d} className={`p-1 text-center ${d === day() ? 'bg-[#303030] font-extrabold text-white' : ''}`}>{new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</div>)}</div>
+            <div className="sticky left-0 z-10 flex w-16 shrink-0 items-center justify-center border-r bg-white font-semibold">Room</div>
+            <div className="grid flex-1" style={cols}>{dates.map(d => {
+              const date = new Date(d + 'T00:00')
+              return (
+                <div key={d} className={`flex flex-col items-center justify-center border-l py-1.5 first:border-l-0 ${d === day() ? 'bg-[#303030] text-white' : ''}`}>
+                  <span className={d === day() ? 'text-white/70' : 'text-[#8a8a8a]'}>{date.toLocaleDateString('en-GB', { weekday: 'short' })}</span>
+                  <span className="whitespace-nowrap font-semibold">{date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
+                </div>)
+            })}</div>
           </div>
           {h.floors.map(f => (
             <div key={f.id}>
-              <p className="bg-navy px-2 py-1 font-brand text-brass">{f.name}</p>
+              <p className="border-b bg-[#f1f1f1] px-3 py-1.5 font-semibold text-[#616161]">{f.name}</p>
               {h.rooms.filter(r => r.floor === f.id).map(r => (
                 <div key={r.id} className="flex border-b">
-                  <div className="sticky left-0 z-10 w-16 shrink-0 bg-white p-2 font-semibold">{r.number}</div>
+                  <div className="sticky left-0 z-10 flex w-16 shrink-0 items-center justify-center border-r bg-white font-semibold">{r.number}</div>
                   <div className="grid flex-1" style={cols}>
-                    {dates.map((d, i) => <button key={d} aria-label={`Reserve room ${r.number} on ${d}`} disabled={d < day()} style={{ gridArea: `1 / ${i + 1}` }} className="h-9 border-l hover:bg-amber-50 disabled:bg-slate-100" onClick={() => setPick({ roomId: r.id, date: d })} />)}
+                    {dates.map((d, i) => <button key={d} aria-label={`Reserve room ${r.number} on ${d}`} disabled={d < day()} style={{ gridArea: `1 / ${i + 1}` }} className="h-10 border-l first:border-l-0 hover:bg-amber-50 disabled:bg-slate-100" onClick={() => setPick({ roomId: r.id, date: d })} />)}
                     {bars.filter(b => b.roomId === r.id && b.to > dates[0] && b.from <= dates[DAYS - 1]).map(b => (
-                      <div key={b.id} title={`${b.name}: ${b.from} to ${b.to} (${b.kind})`} style={{ gridRow: 1, gridColumn: `${Math.max(0, diff(b.from, dates[0])) + 1} / ${Math.min(DAYS, diff(b.to, dates[0])) + 1}` }} className={`z-[5] m-1 truncate rounded px-1 leading-7 ${colors[b.kind]}`}>{b.name}</div>))}
+                      <div key={b.id} title={`${b.name}: ${b.from} to ${b.to} (${b.kind})`} style={{ gridRow: 1, gridColumn: `${Math.max(0, diff(b.from, dates[0])) + 1} / ${Math.min(DAYS, diff(b.to, dates[0])) + 1}` }} className={`z-[5] mx-1 h-7 self-center truncate rounded-md px-2 leading-7 ${b.kind === 'Tentative' ? '!leading-[1.625rem]' : ''} ${colors[b.kind]}`}>{b.name}</div>))}
                   </div>
                 </div>))}
             </div>))}
