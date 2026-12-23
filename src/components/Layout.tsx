@@ -5,6 +5,7 @@ import { useHotel } from '../context/HotelContext'
 import type { Role } from '../types'
 import { SESSION } from '../pages/AdminLogin'
 import RoleModal from './RoleModal'
+import Modal from './Modal'
 import TopTools from './TopTools'
 
 const all: Role[] = ['Owner', 'Manager', 'Receptionist', 'Housekeeping']
@@ -32,6 +33,7 @@ export default function Layout() {
   const [hidden, setHidden] = useState(false)
   const [open, setOpen] = useState(false)
   const [switching, setSwitching] = useState(false)
+  const [resetting, setResetting] = useState(false)
   if (!localStorage.getItem(SESSION)) return <Navigate to="/login" replace />
   const link = ({ isActive }: { isActive: boolean }) => `flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-medium ${isActive ? 'bg-[#ebebeb] font-semibold text-[#1a1a1a]' : 'text-[#4a4a4a] hover:bg-[#f4f4f4]'}`
   const item = 'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-medium text-[#4a4a4a] hover:bg-[#f4f4f4]'
@@ -75,12 +77,21 @@ export default function Layout() {
           <nav className="space-y-0.5">{items.filter(n => n.to !== '/settings').map(entry)}</nav>
           <div className="mt-auto space-y-0.5 pt-6">
             <a href="/" className={item}><ExternalLink size={17} className="shrink-0" />View website</a>
-            {role === 'Owner' && <button className={item} onClick={() => confirm('Reset all demo data?') && reset()}><RotateCcw size={17} className="shrink-0" />Reset data</button>}
+            {role === 'Owner' && <button className={item} onClick={() => { setOpen(false); setResetting(true) }}><RotateCcw size={17} className="shrink-0" />Reset data</button>}
             {items.filter(n => n.to === '/settings').map(entry)}
           </div>
         </aside>
         <main className="min-w-0 flex-1 p-4 md:p-6 print:p-0"><Outlet /></main>
       </div>
+      {resetting && (
+        <Modal title="Reset all data?" onClose={() => setResetting(false)}>
+          <p>Every booking, guest, payment and setting will be erased and replaced with the demo data. This cannot be undone.</p>
+          <div className="flex justify-end gap-2">
+            <button autoFocus className="rounded-lg border border-[#d4d4d4] px-3 py-1.5 text-xs font-semibold hover:bg-[#f1f1f1]" onClick={() => setResetting(false)}>Cancel</button>
+            <button className="btn !bg-red-600" onClick={() => { reset(); setResetting(false) }}>Yes, reset data</button>
+          </div>
+        </Modal>
+      )}
     </div>
   )
 }

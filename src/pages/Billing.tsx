@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import Modal from '../components/Modal'
 import { useHotel } from '../context/HotelContext'
 import { day } from '../data/mock'
@@ -16,6 +16,7 @@ const read = (e: FormEvent<HTMLFormElement>) => {
 export default function Billing() {
   const h = useHotel()
   const { id } = useParams()
+  const go = useNavigate()
   const [early, setEarly] = useState(false)
   const [discounting, setDiscounting] = useState(false)
   const [credit, setCredit] = useState(false)
@@ -26,7 +27,7 @@ export default function Billing() {
   const name = (guestId: string) => h.guests.find(g => g.id === guestId)?.name
   const b = h.bookings.find(x => x.id === id)
 
-  if (!b) return (
+  const list = (
     <div className="space-y-2">
       <h1 className="font-brand text-3xl text-navy">Billing</h1>
       {h.bookings.filter(x => x.status === 'ACTIVE' || h.balance(x).due !== 0).map(x => (
@@ -35,15 +36,20 @@ export default function Billing() {
         </Link>))}
     </div>
   )
+  if (!b) return list
+
+  // Closing the folio also clears its unsaved choices, so they never carry over to another room
+  const close = () => { setEarly(false); setDiscounting(false); setCredit(false); setCompany(''); go('/billing') }
 
   const active = b.status === 'ACTIVE'
   const view = active && early ? { ...b, billTo: day() } : b
   const bill = h.balance(view)
   const row = (label: string, amount: number, strong = false) => <p className={`flex justify-between ${strong ? 'font-extrabold' : ''}`}><span>{label}</span><span>৳{amount}</span></p>
 
-  return (
-    <div className="mx-auto max-w-2xl space-y-3 text-sm">
-      <h1 className="font-brand text-3xl text-navy">Folio, room {num(b.roomId)}</h1>
+  return (<>
+    {list}
+    <Modal wide title={`Folio, room ${num(b.roomId)}`} onClose={close}>
+    <div className="space-y-3 text-sm">
       <p>{name(b.guestId)}, {b.checkIn} to {b.billTo ?? b.checkOut}</p>
       {active && b.checkOut > day() && <label className="flex gap-2"><input type="checkbox" checked={early} onChange={e => setEarly(e.target.checked)} />Early departure: bill only up to today</label>}
       <div className="space-y-1 rounded-lg bg-white p-4">
@@ -94,5 +100,6 @@ export default function Billing() {
         </Modal>
       )}
     </div>
-  )
+    </Modal>
+  </>)
 }
