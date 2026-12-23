@@ -36,8 +36,8 @@ export default function HotelSettings() {
         <h1 className="font-brand text-3xl text-navy">Hotel settings</h1>
         <div className="flex items-center gap-3">{message && <p role="status">{message}</p>}<button className="btn">Save settings</button></div>
       </div>
-      <div className="grid items-start gap-3 lg:grid-cols-2">
-        <div className="space-y-3">
+      <div className="grid gap-3 lg:grid-cols-2">
+        <div className="flex flex-col gap-3 [&>section]:flex-auto">
           {card('Hotel profile', <>
             {text('name', 'Hotel name')}{text('phone', 'Phone', 'tel')}{text('email', 'Email', 'email', true)}{text('address', 'Address', 'text', true)}
             <label className="block sm:col-span-2">Logo (under 200 KB)<input type="file" accept="image/*" className="block" onChange={e => {
@@ -56,7 +56,7 @@ export default function HotelSettings() {
             {number('deposit', 'Default security deposit (৳)')}
           </>)}
         </div>
-        <div className="space-y-3">
+        <div className="flex flex-col gap-3 [&>section]:flex-auto">
           {card('Tax and invoice', <>
             {number('vat', 'VAT %', 100)}{text('bin', 'BIN (VAT registration no.)')}
             {area('footer', 'Invoice footer')}{area('receiptNote', 'Receipt thank-you message')}
@@ -66,7 +66,6 @@ export default function HotelSettings() {
           {card('Website', check('onlineBooking', 'Accept online booking requests'))}
         </div>
       </div>
-      {h.role === 'Owner' && <button type="button" className="btn !bg-red-600" onClick={() => { if (confirm('Erase all data and load the demo data again?')) { h.reset(); location.reload() } }}>Reset demo data</button>}
     </form>
   )
 }
