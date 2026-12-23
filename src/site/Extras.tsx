@@ -9,40 +9,43 @@ const wrap = 'mx-auto max-w-6xl px-4 py-20'
 const title = 'font-display text-3xl text-midnight md:text-5xl'
 const curtain = { initial: { clipPath: 'inset(0 100% 0 0)' }, whileInView: { clipPath: 'inset(0 0% 0 0)' }, viewport: { once: true }, transition: { duration: 1.1, ease: 'easeInOut' as const } }
 
-const SEEN = 'rn-intro-v2'
-export const introPending = () => !sessionStorage.getItem(SEEN) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+// Plays on every page load and refresh, but not when arriving through a section link
+export const introPending = () => {
+  const reload = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'reload'
+  return (reload || !location.hash) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
 const ease = [0.76, 0, 0.24, 1] as const
+const STRIPS = [0, 1, 2, 3, 4]
 
 export function Intro() {
   const { settings } = useHotel()
   const [on, setOn] = useState(introPending)
-  const done = () => { sessionStorage.setItem(SEEN, '1'); setOn(false) }
   useEffect(() => {
     if (!on) return
     document.body.style.overflow = 'hidden'
-    const t = setTimeout(done, 3200)
+    const t = setTimeout(() => setOn(false), 3800)
     return () => { clearTimeout(t); document.body.style.overflow = '' }
   }, [on])
 
   return (
     <AnimatePresence>
       {on && (
-        <motion.div key="intro" className="fixed inset-0 z-[60]" exit={{ opacity: 1, transition: { duration: 1.2 } }}>
-          {[0, 1].map(i => <motion.div key={i} className={`absolute inset-x-0 h-1/2 bg-midnight ${i ? 'bottom-0 border-t' : 'top-0 border-b'} border-gold/40`} exit={{ y: i ? '100%' : '-100%' }} transition={{ duration: 1, delay: 0.2, ease }} />)}
-          <motion.div className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden text-gold" exit={{ opacity: 0, scale: 1.25 }} transition={{ duration: 0.4 }}>
-            <motion.div aria-hidden className="absolute h-96 w-96 rounded-full bg-gold/15 blur-3xl" animate={{ scale: [0.6, 1.3, 1], opacity: [0, 1, 0.7] }} transition={{ duration: 2.8 }} />
-            {Array.from({ length: 24 }, (_, i) => <motion.span key={i} aria-hidden className="absolute h-1 w-1 rounded-full bg-gold" style={{ left: `${(i * 41) % 100}%`, top: `${(i * 67) % 100}%` }} animate={{ y: [30, -60], opacity: [0, 1, 0] }} transition={{ duration: 2 + (i % 3) * 0.5, delay: (i % 8) * 0.2 }} />)}
-            {[0, 1].map(i => <motion.div key={i} aria-hidden className={`absolute rounded-full border border-gold/30 ${i ? 'h-80 w-80' : 'h-64 w-64'}`} initial={{ scale: 0, opacity: 0, rotate: 0 }} animate={{ scale: 1, opacity: 1, rotate: i ? -90 : 90 }} transition={{ duration: 2.4, delay: i * 0.25, ease: 'easeOut' }} />)}
-            <svg width="90" height="70" viewBox="0 0 90 70" fill="none" stroke="currentColor" strokeWidth="2" className="relative mb-6" aria-hidden>
-              {['M10 55 L5 15 L28 32 L45 5 L62 32 L85 15 L80 55 Z', 'M10 65 H80'].map((d, i) => <motion.path key={d} d={d} {...({ initial: { pathLength: 0, fillOpacity: 0 }, animate: { pathLength: 1, fillOpacity: i ? 0 : 0.25 } } as object)} fill="currentColor" transition={{ pathLength: { duration: 1.3, delay: i * 0.6 }, fillOpacity: { delay: 1.4, duration: 0.6 } }} />)}
-            </svg>
-            <p aria-label={settings.name} className="relative flex overflow-hidden py-1 font-display text-4xl md:text-6xl">
-              {[...settings.name].map((ch, i) => <motion.span key={i} aria-hidden className="whitespace-pre" initial={{ y: '110%' }} animate={{ y: 0 }} transition={{ delay: 0.9 + i * 0.07, duration: 0.7, ease }}>{ch}</motion.span>)}
-            </p>
-            <motion.p className="relative mt-3 text-sm text-slate-300" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.9 }}>Your boutique stay begins</motion.p>
-            <div className="relative mt-8 h-px w-56 bg-white/15"><motion.div className="h-full origin-left bg-gold" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 3, ease: 'easeInOut' }} /></div>
+        <motion.div key="intro" className="fixed inset-0 z-[60] overflow-hidden" exit={{ opacity: 1, transition: { duration: 1.5 } }}>
+          {STRIPS.map(i => (
+            <motion.div key={i} aria-hidden className="absolute inset-y-0 overflow-hidden bg-midnight" style={{ left: `${i * 20}%`, width: '20.2%' }} exit={{ y: i % 2 ? '100%' : '-100%' }} transition={{ duration: 1, delay: 0.35 + Math.abs(i - 2) * 0.12, ease }}>
+              <motion.div className="absolute inset-y-0 w-[500%] bg-cover bg-center" style={{ left: `${-i * 100}%`, backgroundImage: `url(${img('1542314831-068cd1dbfeeb', 1800)})` }} initial={{ y: i % 2 ? '-100%' : '100%', scale: 1.25 }} animate={{ y: 0, scale: 1 }} transition={{ y: { duration: 1.1, delay: i * 0.1, ease }, scale: { duration: 3.8, ease: 'easeOut' } }} />
+              <div className="absolute inset-0 bg-midnight/65" />
+              <motion.div className="absolute inset-y-0 right-0 w-px bg-gold/50" initial={{ scaleY: 0 }} animate={{ scaleY: [0, 1, 0] }} transition={{ duration: 2.2, delay: 0.5 + i * 0.1 }} />
+            </motion.div>))}
+          <motion.div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center text-white" exit={{ opacity: 0, y: -40, filter: 'blur(12px)' }} transition={{ duration: 0.45 }}>
+            <motion.div className="text-gold" initial={{ opacity: 0, y: -40, scale: 2 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 1.1, duration: 0.8, ease }}><Crown size={44} strokeWidth={1.2} /></motion.div>
+            <motion.p className="mt-4 bg-clip-text font-display text-5xl text-transparent md:text-8xl" style={{ backgroundImage: 'linear-gradient(100deg, #C8A24A 30%, #FFF4CF 50%, #C8A24A 70%)', backgroundSize: '250% 100%' }}
+              initial={{ opacity: 0, letterSpacing: '0.4em', filter: 'blur(16px)', backgroundPosition: '100% 0%' }} animate={{ opacity: 1, letterSpacing: '0.04em', filter: 'blur(0px)', backgroundPosition: '0% 0%' }}
+              transition={{ delay: 1.3, duration: 1.4, ease: 'easeOut', backgroundPosition: { delay: 2.1, duration: 1.5 } }}>{settings.name}</motion.p>
+            <motion.div className="my-5 h-px w-64 bg-gold" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 2, duration: 0.9, ease }} />
+            <motion.p className="font-display text-lg italic text-slate-200" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.4, duration: 0.7 }}>Stay like royalty, rest like home</motion.p>
           </motion.div>
-          <motion.button exit={{ opacity: 0 }} className="absolute bottom-6 right-6 rounded-full border border-white/30 px-5 py-2 text-sm text-white" onClick={done}>Skip</motion.button>
+          <motion.button exit={{ opacity: 0 }} className="absolute bottom-6 right-6 rounded-full border border-white/30 px-5 py-2 text-sm text-white" onClick={() => setOn(false)}>Skip</motion.button>
         </motion.div>
       )}
     </AnimatePresence>

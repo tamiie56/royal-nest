@@ -43,7 +43,7 @@ export default function Website() {
   const video = useRef<HTMLVideoElement>(null)
   const reduced = useReducedMotion()
   // Hold the hero headline until the intro curtains open
-  const [wait] = useState(() => (introPending() ? 3.3 : 0.3))
+  const [wait] = useState(() => (introPending() ? 4.3 : 0.3))
   const [playing, setPlaying] = useState(!reduced)
   const { scrollY, scrollYProgress } = useScroll()
   const heroY = useTransform(scrollY, [0, 600], [0, 140])
