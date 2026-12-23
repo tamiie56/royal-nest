@@ -39,7 +39,7 @@ export default function AdminLogin() {
         <Navbar hero />
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="relative grid w-full max-w-4xl overflow-hidden rounded-3xl border border-white/15 shadow-2xl md:grid-cols-2">
           <div className="hidden flex-col justify-end bg-cover bg-center p-9 text-white md:flex" style={{ backgroundImage: `linear-gradient(to bottom, rgba(11,17,32,.15), rgba(11,17,32,.92)), url(${img('1542314831-068cd1dbfeeb', 900)})` }}>
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-gold text-midnight"><Icon size={26} strokeWidth={1.6} /></span>
+            <Icon size={52} strokeWidth={1.1} className="text-gold" />
             <p className="mt-5 font-display text-4xl">{role} desk</p>
             <p className="mt-2 text-sm text-slate-300">{about}</p>
           </div>

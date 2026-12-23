@@ -1,15 +1,15 @@
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, MotionConfig } from 'framer-motion'
-import { ArrowUpRight, BellRing, Briefcase, Brush, Crown, X } from 'lucide-react'
+import { ArrowUpRight, ClipboardList, ConciergeBell, Crown, Hotel, SprayCan, X } from 'lucide-react'
 import { img } from '../site/shared'
 import type { Role } from '../types'
 
 export const roles: [Role, typeof Crown, string][] = [
-  ['Owner', Crown, 'Full access with reports, settings and data reset'],
-  ['Manager', Briefcase, 'Daily operations, reports and hotel settings'],
-  ['Receptionist', BellRing, 'Check-in, reservations, billing and guests'],
-  ['Housekeeping', Brush, 'Room cleaning status and maintenance'],
+  ['Owner', Hotel, 'Full access with reports, settings and data reset'],
+  ['Manager', ClipboardList, 'Daily operations, reports and hotel settings'],
+  ['Receptionist', ConciergeBell, 'Check-in, reservations, billing and guests'],
+  ['Housekeeping', SprayCan, 'Room cleaning status and maintenance'],
 ]
 
 export default function RoleModal({ onClose }: { onClose: () => void }) {
@@ -34,7 +34,7 @@ export default function RoleModal({ onClose }: { onClose: () => void }) {
               <motion.div key={role} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.07 }}>
                 <a href={`/admin/login/${role.toLowerCase()}`} className="group flex h-full flex-col rounded-2xl border border-white/10 bg-white/5 p-5 transition duration-300 hover:-translate-y-1 hover:border-brass hover:bg-white/10">
                   <span className="flex items-center justify-between">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brass/15 text-brass transition group-hover:bg-brass group-hover:text-navy"><Icon size={22} strokeWidth={1.6} /></span>
+                    <Icon size={36} strokeWidth={1.25} className="text-brass transition group-hover:scale-110" />
                     <ArrowUpRight size={20} className="text-slate-500 transition group-hover:text-brass" />
                   </span>
                   <span className="mt-4 font-semibold text-white">Login as {role}</span>
