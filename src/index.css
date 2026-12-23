@@ -12,17 +12,19 @@ html { scroll-behavior: smooth; }
 }
 
 /* Admin panel: one clean dashboard style for every page */
-.admin { font-family: Inter, system-ui, sans-serif; font-size: 13px; }
-.admin h1.font-brand { font-family: inherit; font-size: 20px; line-height: 28px; font-weight: 700; color: #303030; }
-.admin h2.font-brand, .admin h3.font-brand { font-family: inherit; font-size: 14px; font-weight: 600; color: #303030; }
+.admin { font-family: Inter, system-ui, sans-serif; font-size: 0.8125rem; }
+.admin h1.font-brand { font-family: inherit; font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; color: #303030; }
+.admin h2.font-brand, .admin h3.font-brand { font-family: inherit; font-size: 0.875rem; font-weight: 600; color: #303030; }
 .admin main .bg-white.rounded-lg, .admin main .bg-white.rounded-md { border-radius: 12px; border: 1px solid #e3e3e3; box-shadow: 0 1px 2px rgba(26,26,26,.07); }
 .admin main .bg-white.border-brass { border-color: #e3e3e3; }
-.admin .btn { background: #303030; border-radius: 8px; padding: 6px 12px; font-size: 12px; box-shadow: inset 0 -2px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.15); }
+.admin .btn { background: #303030; border-radius: 8px; padding: 6px 12px; font-size: 0.75rem; box-shadow: inset 0 -2px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.15); }
 .admin .btn:hover:enabled { filter: brightness(1.2); }
-.admin .input { border-radius: 8px; border-color: #c9c9c9; background: #fdfdfd; font-size: 13px; }
+.admin .input { border-radius: 8px; border-color: #c9c9c9; background: #fdfdfd; font-size: 0.8125rem; }
 .admin .input:focus { outline: 2px solid #005bd3; outline-offset: 1px; }
-.admin thead { background: #f7f7f7; font-size: 12px; color: #616161; }
+.admin thead { background: #f7f7f7; font-size: 0.75rem; color: #616161; }
 .admin tbody tr { border-color: #ebebeb; }
 .admin tbody tr:hover { background: #fafafa; }
 .admin main button.underline:not(.text-red-600) { color: #005bd3; text-decoration: none; font-weight: 500; }
 @media print { .admin { font-size: inherit; } }
+/* Grow the whole admin panel on wide screens. All its sizes are in rem. */
+@media screen { html:has(.admin) { font-size: clamp(16px, 1vw, 20px); } }

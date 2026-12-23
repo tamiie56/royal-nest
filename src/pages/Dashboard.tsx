@@ -70,7 +70,7 @@ export default function Dashboard() {
               <button key={r.id} onClick={() => setSelected(r.id)} className="rounded-xl border border-[#e3e3e3] p-3 text-left transition hover:border-[#8a8a8a] hover:shadow-md">
                 <span className="flex flex-wrap items-center justify-between gap-1">
                   <span className="text-lg font-bold">{r.number}</span>
-                  <span className={`rounded-lg px-2 py-0.5 text-[11px] font-medium ${(look[r.status] ?? fallback)[1]}`}>{title(r.status)}</span>
+                  <span className={`rounded-lg px-2 py-0.5 text-[0.6875rem] font-medium ${(look[r.status] ?? fallback)[1]}`}>{title(r.status)}</span>
                 </span>
                 <span className="mt-1 block text-xs text-[#616161]">{r.category}</span>
                 <span className="mt-2 block truncate border-t border-[#ebebeb] pt-2 text-xs font-medium">{guestIn(r.id) ?? 'No guest'}</span>

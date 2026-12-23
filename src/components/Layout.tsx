@@ -31,10 +31,10 @@ export default function Layout() {
   const [open, setOpen] = useState(false)
   const [switching, setSwitching] = useState(false)
   if (!localStorage.getItem(SESSION)) return <Navigate to="/login" replace />
-  const link = ({ isActive }: { isActive: boolean }) => `flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium ${isActive ? 'bg-white text-[#1a1a1a] shadow-sm' : 'text-[#4a4a4a] hover:bg-[#f1f1f1]'}`
+  const link = ({ isActive }: { isActive: boolean }) => `flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-medium ${isActive ? 'bg-white text-[#1a1a1a] shadow-sm' : 'text-[#4a4a4a] hover:bg-[#f1f1f1]'}`
   return (
     <div className="admin min-h-screen bg-[#1a1a1a] text-[#303030] print:bg-white">
-      <header className="print:hidden sticky top-0 z-30 flex h-14 items-center gap-3 bg-[#1a1a1a] px-4 text-[13px] text-[#e3e3e3]">
+      <header className="print:hidden sticky top-0 z-30 flex h-14 items-center gap-3 bg-[#1a1a1a] px-4 text-[0.8125rem] text-[#e3e3e3]">
         <button aria-label="Open menu" className="md:hidden" onClick={() => setOpen(!open)}><Menu size={20} /></button>
         <button aria-label="Collapse sidebar" className="hidden rounded-lg p-1.5 hover:bg-white/10 md:block" onClick={() => setMini(!mini)}><PanelLeft size={18} /></button>
         {settings.logo ? <img src={settings.logo} alt="" className="h-6 w-6 object-contain" /> : <Crown size={20} className="text-brass" />}
@@ -65,7 +65,7 @@ export default function Layout() {
             ))}
           </nav>
         </aside>
-        <main className="min-w-0 flex-1 p-4 md:p-6 print:p-0"><div className="mx-auto max-w-6xl print:max-w-none"><Outlet /></div></main>
+        <main className="min-w-0 flex-1 p-4 md:p-6 print:p-0"><Outlet /></main>
       </div>
     </div>
   )
