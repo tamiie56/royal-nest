@@ -43,18 +43,30 @@ function Statement() {
 }
 
 type Cat = ReturnType<typeof useCategories>[number]
+// Written from room capacity, so categories added in the admin panel get text too
+const about = (c: Cat) => c.maxAdults === 1
+  ? 'A calm, private room for the solo traveller. Rest well after a long day of work or travel, with everything you need close at hand.'
+  : c.maxAdults === 2
+    ? 'A comfortable room for two, suited to couples, friends or colleagues. Unpack, unwind and enjoy a quiet night on a clean, well-made bed.'
+    : 'A roomy stay for the whole family. There is space for adults and children to relax together, so longer visits feel easy.'
 // Room cards pile on top of each other while scrolling
 function RoomCard({ c, i, n, p, onBook }: { c: Cat; i: number; n: number; p: MotionValue<number>; onBook: () => void }) {
+  const { settings } = useHotel()
   const scale = useTransform(p, [i / n, 1], [1, 1 - (n - i - 1) * 0.045])
   return (
     <div className="sticky mb-24" style={{ top: 90 + i * 22 }}>
-      <motion.article style={{ scale }} className="group grid h-[72vh] min-h-[30rem] origin-top grid-rows-2 overflow-hidden rounded-[2rem] border border-white/10 bg-[#141C30] shadow-[0_-20px_60px_rgba(0,0,0,.5)] md:grid-cols-[3fr_2fr] md:grid-rows-1">
+      <motion.article style={{ scale }} className="group grid h-[72vh] min-h-[30rem] origin-top grid-rows-2 overflow-hidden rounded-[2rem] border border-white/10 bg-[#141C30] shadow-[0_-20px_60px_rgba(0,0,0,.5)] md:grid-cols-[7fr_5fr] md:grid-rows-1">
         <div className="overflow-hidden"><img src={c.photo} alt={`${c.name} room`} className="h-full w-full object-cover transition duration-1000 group-hover:scale-110" /></div>
         <div className="flex flex-col justify-between gap-3 p-6 md:p-10">
           <span className="font-display text-2xl text-gold md:text-6xl">0{i + 1}</span>
           <div>
             <h3 className="font-display text-3xl md:text-5xl">{c.name}</h3>
-            <p className="mt-2 text-sm text-slate-400">{c.maxAdults} adults, {c.maxChildren} children · {c.tags.join(' · ')}</p>
+            <p className="mt-2 text-sm text-slate-400">{c.maxAdults} {c.maxAdults === 1 ? 'adult' : 'adults'}, {c.maxChildren} {c.maxChildren === 1 ? 'child' : 'children'} · {c.tags.join(' · ')}</p>
+            <p className="mt-4 hidden leading-relaxed text-slate-300 md:block">{about(c)}</p>
+            <dl className="mt-5 hidden gap-y-2 text-sm lg:grid [@media(max-height:760px)]:!hidden">
+              {[['Check-in', `from ${settings.checkInTime}`], ['Check-out', `by ${settings.checkOutTime}`], ['Weekend rate', `৳${c.weekendPrice} / night`], ['Extra bed', `৳${c.extraBed}`]].map(([k, v]) => (
+                <div key={k} className="flex justify-between border-b border-white/5 pb-2"><dt className="text-slate-400">{k}</dt><dd>{v}</dd></div>))}
+            </dl>
           </div>
           <div className="flex items-end justify-between border-t border-white/10 pt-4">
             <p><b className="font-display text-3xl text-gold">৳{c.price}</b><span className="text-sm text-slate-400"> / night</span></p>
@@ -141,7 +153,7 @@ export default function Website() {
 
         <Statement />
 
-        <section id="rooms" className="mx-auto max-w-6xl scroll-mt-20 px-4">
+        <section id="rooms" className="mx-auto max-w-[90rem] scroll-mt-20 px-4">
           <Title>Rooms and suites</Title>
           <div ref={stack} className="mt-12">{cats.map((c, i) => <RoomCard key={c.id} c={c} i={i} n={cats.length} p={stackScroll} onBook={() => go(`/book?category=${encodeURIComponent(c.name)}`)} />)}</div>
         </section>
