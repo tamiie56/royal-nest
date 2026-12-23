@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate, NavLink, Outlet } from 'react-router-dom'
-import { BarChart3, BedDouble, Brush, CalendarCheck, ClipboardList, CalendarDays, Clock, Crown, Settings, Wrench, FileText, Receipt, DoorOpen, LayoutDashboard, Menu, PanelLeft, ChevronsUpDown, Users, Wallet } from 'lucide-react'
+import { BarChart3, BedDouble, Brush, CalendarCheck, ClipboardList, CalendarDays, Clock, Crown, Settings, Wrench, FileText, Receipt, DoorOpen, LayoutDashboard, ExternalLink, RotateCcw, ChevronsUpDown, Users, Wallet } from 'lucide-react'
 import { useHotel } from '../context/HotelContext'
 import type { Role } from '../types'
 import { SESSION } from '../pages/AdminLogin'
@@ -28,44 +28,49 @@ const nav = [
 
 export default function Layout() {
   const { role, reset, settings } = useHotel()
-  const [mini, setMini] = useState(false)
+  const [hidden, setHidden] = useState(false)
   const [open, setOpen] = useState(false)
   const [switching, setSwitching] = useState(false)
   if (!localStorage.getItem(SESSION)) return <Navigate to="/login" replace />
   const link = ({ isActive }: { isActive: boolean }) => `flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-medium ${isActive ? 'bg-[#ebebeb] font-semibold text-[#1a1a1a]' : 'text-[#4a4a4a] hover:bg-[#f4f4f4]'}`
+  const item = 'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-medium text-[#4a4a4a] hover:bg-[#f4f4f4]'
+  const items = nav.filter(n => n.roles.includes(role))
+  const entry = ({ to, label, icon: Icon }: (typeof nav)[number]) => (
+    <NavLink key={to} to={to} end onClick={() => setOpen(false)} className={link}>
+      <Icon size={17} className="shrink-0" /><span>{label}</span>
+    </NavLink>
+  )
+  // The brand button opens the drawer on phones and hides or shows the sidebar on wider screens
+  const toggle = () => window.matchMedia('(min-width: 768px)').matches ? setHidden(!hidden) : setOpen(!open)
   return (
     <div className="admin min-h-screen bg-white text-[#303030] print:bg-white">
-      <header className="print:hidden sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-[#d4d4d4] bg-white px-4 text-[0.8125rem] text-[#303030]">
-        <button aria-label="Open menu" className="md:hidden" onClick={() => setOpen(!open)}><Menu size={20} /></button>
-        <button aria-label="Collapse sidebar" className="hidden rounded-lg p-1.5 hover:bg-[#f1f1f1] md:block" onClick={() => setMini(!mini)}><PanelLeft size={18} /></button>
-        {settings.logo ? <img src={settings.logo} alt="" className="h-6 w-6 object-contain" /> : <Crown size={20} className="text-brass" />}
-        <span className="hidden whitespace-nowrap text-sm font-semibold lg:block">{settings.name}</span>
-        <TopTools pages={nav.filter(n => n.roles.includes(role)).map(n => ({ to: n.to, label: n.label }))} />
-        <div className="flex items-center gap-2">
-          <a href="/" className="hidden rounded-lg px-3 py-1.5 hover:bg-[#f1f1f1] sm:block">View website</a>
-          {role === 'Owner' && <button className="hidden rounded-lg px-3 py-1.5 hover:bg-[#f1f1f1] lg:block" onClick={() => confirm('Reset all demo data?') && reset()}>Reset data</button>}
-          <button className="flex items-center gap-2 rounded-lg border border-[#d4d4d4] py-1 pl-1 pr-2 hover:bg-[#f1f1f1]" aria-label="Switch role" onClick={() => setSwitching(true)}>
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brass text-xs font-bold text-[#1a1a1a]">{role[0]}</span>
-            <span className="hidden font-medium sm:block">{role}</span><ChevronsUpDown size={14} />
+      <header className="print:hidden sticky top-0 z-30 flex h-14 bg-white text-[0.8125rem] text-[#303030]">
+        <div className={`flex shrink-0 items-center border-b border-[#d4d4d4] px-2 ${hidden ? '' : 'md:w-60 md:border-b-0 md:border-r'}`}>
+          <button aria-label="Toggle sidebar" title="Show or hide sidebar" className="flex min-w-0 items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-[#f1f1f1]" onClick={toggle}>
+            {settings.logo ? <img src={settings.logo} alt="" className="h-6 w-6 shrink-0 object-contain" /> : <Crown size={20} className="shrink-0 text-brass" />}
+            <span className="hidden truncate text-sm font-semibold md:block">{settings.name}</span>
           </button>
-          {switching && <RoleModal onClose={() => setSwitching(false)} />}
+        </div>
+        <div className="flex min-w-0 flex-1 items-center gap-3 border-b border-[#d4d4d4] px-4">
+          <TopTools pages={nav.filter(n => n.roles.includes(role)).map(n => ({ to: n.to, label: n.label }))} />
+          <div className="flex items-center gap-2">
+            <button className="flex items-center gap-2 rounded-lg border border-[#d4d4d4] py-1 pl-1 pr-2 hover:bg-[#f1f1f1]" aria-label="Switch role" onClick={() => setSwitching(true)}>
+              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-brass text-xs font-bold text-[#1a1a1a]">{role[0]}</span>
+              <span className="hidden font-medium sm:block">{role}</span><ChevronsUpDown size={14} />
+            </button>
+            {switching && <RoleModal onClose={() => setSwitching(false)} />}
+          </div>
         </div>
       </header>
       <div className="flex min-h-[calc(100vh-3.5rem)] bg-[#f1f1f1] print:bg-white">
         {open && <div className="fixed inset-0 top-14 z-20 bg-black/40 md:hidden" onClick={() => setOpen(false)} />}
-        <aside className={`print:hidden fixed bottom-0 left-0 top-14 z-20 w-60 shrink-0 overflow-y-auto border-r border-[#d4d4d4] bg-white p-3 transition-transform md:sticky md:h-[calc(100vh-3.5rem)] md:translate-x-0 ${open ? '' : '-translate-x-full'} ${mini ? 'md:w-16' : ''}`}>
-          <nav className="space-y-0.5">
-            {nav.filter(n => n.roles.includes(role) && n.to !== '/settings').map(({ to, label, icon: Icon }) => (
-              <NavLink key={to} to={to} end title={label} onClick={() => setOpen(false)} className={link}>
-                <Icon size={17} className="shrink-0" /><span className={mini ? 'md:hidden' : ''}>{label}</span>
-              </NavLink>
-            ))}
-            {nav.filter(n => n.roles.includes(role) && n.to === '/settings').map(({ to, label, icon: Icon }) => (
-              <NavLink key={to} to={to} end title={label} onClick={() => setOpen(false)} className={p => `${link(p)} !mt-6`}>
-                <Icon size={17} className="shrink-0" /><span className={mini ? 'md:hidden' : ''}>{label}</span>
-              </NavLink>
-            ))}
-          </nav>
+        <aside className={`print:hidden fixed bottom-0 left-0 top-14 z-20 flex w-60 shrink-0 flex-col overflow-y-auto border-r border-[#d4d4d4] bg-white p-3 transition-transform md:sticky md:h-[calc(100vh-3.5rem)] md:translate-x-0 ${open ? '' : '-translate-x-full'} ${hidden ? 'md:hidden' : ''}`}>
+          <nav className="space-y-0.5">{items.filter(n => n.to !== '/settings').map(entry)}</nav>
+          <div className="mt-auto space-y-0.5 pt-6">
+            <a href="/" className={item}><ExternalLink size={17} className="shrink-0" />View website</a>
+            {role === 'Owner' && <button className={item} onClick={() => confirm('Reset all demo data?') && reset()}><RotateCcw size={17} className="shrink-0" />Reset data</button>}
+            {items.filter(n => n.to === '/settings').map(entry)}
+          </div>
         </aside>
         <main className="min-w-0 flex-1 p-4 md:p-6 print:p-0"><Outlet /></main>
       </div>
