@@ -44,7 +44,7 @@ export default function Billing() {
   const active = b.status === 'ACTIVE'
   const view = active && early ? { ...b, billTo: day() } : b
   const bill = h.balance(view)
-  const row = (label: string, amount: number, strong = false) => <p className={`flex justify-between ${strong ? 'font-extrabold' : ''}`}><span>{label}</span><span>৳{amount}</span></p>
+  const row = (label: string, amount: number, strong = false, remove?: () => void) => <p className={`flex justify-between ${strong ? 'font-extrabold' : ''}`}><span>{label}{remove && active && admin && <button className="ml-2 text-xs text-red-600 underline" onClick={() => confirm(`Remove ${label}, ৳${amount}?`) && remove()}>Remove</button>}</span><span>৳{amount}</span></p>
 
   return (<>
     {list}
@@ -54,11 +54,11 @@ export default function Billing() {
       {active && b.checkOut > day() && <label className="flex gap-2"><input type="checkbox" checked={early} onChange={e => setEarly(e.target.checked)} />Early departure: bill only up to today</label>}
       <div className="space-y-1 rounded-lg bg-white p-4">
         {row(`Room rent, ${bill.nights} night${bill.nights > 1 ? 's' : ''}`, bill.stay)}
-        {h.folio.filter(f => f.bookingId === b.id).map(f => <div key={f.id}>{row(f.description, f.amount)}</div>)}
+        {h.folio.filter(f => f.bookingId === b.id).map(f => <div key={f.id}>{row(f.description, f.amount, false, () => h.removeEntry('folio', f.id))}</div>)}
         {bill.discount > 0 && row(`Discount (${b.discount!.reason})`, -bill.discount)}
         {row(`VAT ${bill.vatRate}% ${b.vatExclusive ? 'added' : 'included'}`, bill.vat)}
         {row('Total', bill.total, true)}
-        {h.payments.filter(p => p.bookingId === b.id).map(p => <div key={p.id}>{row(`Paid by ${p.method}, ${p.date}`, p.amount)}</div>)}
+        {h.payments.filter(p => p.bookingId === b.id).map(p => <div key={p.id}>{row(`Paid by ${p.method}, ${p.date}`, p.amount, false, () => h.removeEntry('payments', p.id))}</div>)}
         {row(bill.due < 0 ? 'Refund to guest' : 'Due balance', Math.abs(bill.due), true)}
       </div>
       <div className="flex flex-wrap gap-3">

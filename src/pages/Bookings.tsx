@@ -11,6 +11,7 @@ export default function Bookings() {
   const [status, setStatus] = useState('')
   const [source, setSource] = useState('')
   const [adding, setAdding] = useState(false)
+  const [editId, setEditId] = useState('')
   const [cancelId, setCancelId] = useState('')
   const [refund, setRefund] = useState('0')
   const [note, setNote] = useState('')
@@ -40,6 +41,8 @@ export default function Bookings() {
               {r.status === 'Cancelled' && <p className="text-slate-500">Refund ৳{r.refund ?? 0}. {r.note}</p>}
             </div>
             {open && <>
+              {r.status === 'Tentative' && <button className="btn" onClick={() => h.setResStatus(r.id, 'Confirmed')}>Confirm booking</button>}
+              <button className="underline" onClick={() => setEditId(r.id)}>Edit</button>
               {r.checkIn <= day() && r.checkOut > day() && <button className="btn" onClick={() => go(`/front-desk/check-in?res=${r.id}`)}>Convert to check-in</button>}
               {r.checkIn <= day() && <button className="underline" onClick={() => confirm(`Mark ${r.name} as no-show?`) && h.setResStatus(r.id, 'No-Show')}>Mark no-show</button>}
               <button className="text-red-600 underline" onClick={() => { setRefund(String(r.advance ?? 0)); setNote(''); setCancelId(r.id) }}>Cancel booking</button>
@@ -47,6 +50,7 @@ export default function Bookings() {
           </div>)
       })}
       {adding && <ReservationModal onClose={() => setAdding(false)} />}
+      {editId && <ReservationModal edit={h.reservations.find(r => r.id === editId)} onClose={() => setEditId('')} />}
       {target && (
         <Modal title="Cancel booking" onClose={() => setCancelId('')}>
           <form className="space-y-2" onSubmit={e => { e.preventDefault(); h.setResStatus(target.id, 'Cancelled', Number(refund), note); setCancelId('') }}>

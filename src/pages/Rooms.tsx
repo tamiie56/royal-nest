@@ -44,11 +44,11 @@ export default function Rooms() {
     <div className="space-y-5">
       <h1 className="font-brand text-3xl text-navy">Rooms and categories</h1>
       {heading('Floors', 'floor')}
-      <div className="flex flex-wrap gap-2">{h.floors.map(f => <span key={f.id} className="flex items-center gap-2 rounded-md bg-white px-3 py-2 text-sm">{f.name}{pencil({ kind: 'floor', item: f })}</span>)}</div>
+      <div className="flex flex-wrap gap-2">{h.floors.map(f => <span key={f.id} className="flex items-center gap-2 rounded-md bg-white px-3 py-2 text-sm">{f.name}{pencil({ kind: 'floor', item: f })}{admin && <button aria-label={`Delete ${f.name}`} onClick={() => confirm(`Delete ${f.name}?`) && setError(h.deleteFloor(f))}><Trash2 size={14} /></button>}</span>)}</div>
       {heading('Categories', 'category')}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{h.categories.map(c => (
         <div key={c.id} className="rounded-lg border-l-4 border-brass bg-white p-3 text-sm">
-          <div className="flex justify-between font-semibold">{c.name}{pencil({ kind: 'category', item: c })}</div>
+          <div className="flex justify-between font-semibold">{c.name}<span className="flex gap-2">{pencil({ kind: 'category', item: c })}{admin && <button aria-label={`Delete ${c.name}`} onClick={() => confirm(`Delete ${c.name}?`) && setError(h.deleteCategory(c))}><Trash2 size={14} /></button>}</span></div>
           <p>৳{c.price} regular, ৳{c.weekendPrice} weekend</p>
           <p className="text-slate-500">Extra bed ৳{c.extraBed}. Adults {c.maxAdults}, children {c.maxChildren}</p>
         </div>))}</div>

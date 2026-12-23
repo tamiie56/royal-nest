@@ -6,6 +6,9 @@ import { nextDay } from '../components/ReservationModal'
 import { getUser } from './auth'
 import Shell, { useCategories } from './shared'
 
+const REFS = 'royal-nest-refs'
+const myRefs = (): string[] => { try { return JSON.parse(localStorage.getItem(REFS) ?? '[]') } catch { return [] } }
+
 export default function BookPage() {
   const h = useHotel()
   const cats = useCategories()
@@ -14,6 +17,8 @@ export default function BookPage() {
   const [f, setF] = useState({ name: user?.name ?? '', phone: user?.phone ?? '', email: user?.email ?? '', request: '', category: p.get('category') ?? '', checkIn: p.get('in') || day(), checkOut: p.get('out') || day(1), adults: p.get('a') || '2', children: p.get('c') || '0' })
   const [error, setError] = useState('')
   const [done, setDone] = useState<{ ref: string; summary: string } | null>(null)
+  const [method, setMethod] = useState<'' | 'bKash' | 'Nagad' | 'Card'>('')
+  const mine = h.reservations.filter(r => r.source === 'Website' && (myRefs().includes(r.id) || (!!user && r.email === user.email)))
   const valid = f.checkIn >= day() && f.checkOut > f.checkIn
 
   const freeRoom = (category: string) => !valid ? undefined : h.rooms.find(r => r.category === category && r.status !== 'MAINTENANCE' && !h.conflict(r.id, f.checkIn, f.checkOut) &&
@@ -51,8 +56,9 @@ export default function BookPage() {
             const room = chosen && freeRoom(chosen.name)
             if (!chosen || !room) return setError('Choose an available room category.')
             const ref = `RN-${uid().toUpperCase()}`
-            const failed = h.addReservation({ id: ref, roomId: room.id, name: f.name.trim(), phone: f.phone.trim(), email: f.email.trim(), request: f.request.trim(), adults: Number(f.adults), children: Number(f.children), checkIn: f.checkIn, checkOut: f.checkOut, source: 'Website', status: 'Tentative' })
+            const failed = h.addReservation({ id: ref, roomId: room.id, name: f.name.trim(), phone: f.phone.trim(), email: f.email.trim(), request: f.request.trim(), adults: Number(f.adults), children: Number(f.children), checkIn: f.checkIn, checkOut: f.checkOut, source: 'Website', status: 'Tentative', advance: method && chosen ? chosen.price : 0, method: method || undefined })
             if (failed) return setError('We could not complete this booking online. Please call the hotel.')
+            localStorage.setItem(REFS, JSON.stringify([...myRefs(), ref]))
             setDone({ ref, summary: `${chosen.name}, ${f.checkIn} to ${f.checkOut}, estimated ৳${total}` })
           }}>
             <h1 className="font-brand text-3xl text-navy">Book your stay</h1>
@@ -75,10 +81,23 @@ export default function BookPage() {
             {field('phone', 'Phone', { type: 'tel', required: true, pattern: '[+0-9 \\-]{7,16}' })}
             {field('email', 'Email', { type: 'email', required: true })}
             <label className="block text-sm">Special request<textarea className="input" rows={3} value={f.request} onChange={e => setF({ ...f, request: e.target.value })} /></label>
-            {chosen && <p className="rounded-md bg-midnight p-3 font-semibold text-white">Estimated total ৳{total} for one room, VAT included. Pay at the hotel.</p>}
+            {chosen && <p className="rounded-md bg-midnight p-3 font-semibold text-white">Estimated total ৳{total} for one room, VAT included.</p>}
+            <label className="block text-sm">Payment
+              <select className="input" value={method} onChange={e => setMethod(e.target.value as typeof method)}>
+                <option value="">Pay at the hotel</option>
+                {(['bKash', 'Nagad', 'Card'] as const).map(m => <option key={m} value={m}>Demo advance by {m}{chosen ? `, ৳${chosen.price}` : ''}</option>)}
+              </select>
+            </label>
+            {method && <p className="text-xs text-slate-500">This is a test payment. No money is taken and no account details are needed.</p>}
             {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-            <button className="btn w-full" disabled={!chosen}>Request booking</button>
+            <button className="btn w-full" disabled={!chosen}>{method ? 'Pay demo advance and book' : 'Request booking'}</button>
           </form>
+        )}
+        {!!mine.length && (
+          <section className="mt-6 space-y-2 rounded-xl bg-white p-6 shadow">
+            <h2 className="font-brand text-2xl text-navy">My bookings</h2>
+            {mine.map(r => <p key={r.id} className="border-t pt-2 text-sm"><b>{r.id}</b>, {r.checkIn} to {r.checkOut}. {r.status}{r.advance ? `, advance ৳${r.advance}` : ''}</p>)}
+          </section>
         )}
       </main>
     </Shell>

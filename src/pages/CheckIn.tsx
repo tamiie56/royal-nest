@@ -26,7 +26,7 @@ export default function CheckIn() {
     setPicked(r ? [r.roomId] : [])
     setSource(r?.source ?? 'Walk-in')
     setCheckOut(r?.checkOut ?? day(1))
-    setAdvance(r?.advance ? String(r.advance) : '')
+    setAdvance(r?.advance && !h.payments.some(p => p.bookingId === r.id) ? String(r.advance) : '') // an advance already on record moves over by itself
     const match = h.guests.find(g => g.phone === r?.phone)
     setGuestId(match?.id ?? '')
     setGuest({ name: r?.name ?? '', phone: r?.phone ?? '', nid: '' })

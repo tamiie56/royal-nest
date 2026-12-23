@@ -25,7 +25,7 @@ export default function PrintBill() {
         <h1 className={`font-brand ${slip ? 'text-center text-lg' : 'text-3xl'}`}>{h.settings.logo && <img src={h.settings.logo} alt="" className={`h-10 ${slip ? 'mx-auto' : 'mb-1'}`} />}{h.settings.name}</h1>
         <p className={slip ? 'text-center' : ''}>{h.settings.address} {h.settings.phone} {h.settings.email}</p>
         {h.settings.bin && <p className={slip ? 'text-center' : ''}>BIN: {h.settings.bin}</p>}
-        <p className={slip ? 'text-center' : ''}>{b.status === 'ACTIVE' ? 'Provisional bill' : slip ? 'Receipt' : 'Invoice'} no. {b.id.toUpperCase()}</p>
+        <p className={slip ? 'text-center' : ''}>{b.status === 'ACTIVE' ? 'Provisional bill' : slip ? 'Receipt' : 'Invoice'} no. INV-{String(h.bookings.indexOf(b) + 1).padStart(4, '0')}</p>
         <p className="my-3 border-y border-black py-1">{guest?.name}, {guest?.phone}<br />Room {h.rooms.find(r => r.id === b.roomId)?.number}, {b.checkIn} to {b.billTo ?? b.checkOut}</p>
         <table className="w-full"><tbody>{lines.map(([label, amount], i) => (
           <tr key={i} className={label === 'Total' || label === 'Due' ? 'border-t border-black font-bold' : ''}><td className="py-0.5">{label}</td><td className="text-right">৳{amount}</td></tr>))}</tbody></table>

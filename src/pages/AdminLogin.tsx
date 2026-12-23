@@ -10,7 +10,7 @@ import { useHotel } from '../context/HotelContext'
 export const SESSION = 'royal-nest-admin'
 
 export default function AdminLogin() {
-  const { settings, setRole } = useHotel()
+  const { settings, setRole, staff, passwords } = useHotel()
   const go = useNavigate()
   const { role: slug } = useParams()
   const [error, setError] = useState('')
@@ -18,12 +18,15 @@ export default function AdminLogin() {
   const found = roles.find(([r]) => r.toLowerCase() === slug)
   if (!found) return <div className="min-h-screen bg-navy"><RoleModal onClose={() => location.assign('/')} /></div>
   const [role, Icon, about] = found
-  const password = `RoyalNest-${slug}-7Qx42`
+  const changed = passwords[role]
+  const password = changed ?? `RoyalNest-${slug}-7Qx42`
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const v = new FormData(e.currentTarget)
-    if (String(v.get('username')).trim().toLowerCase() !== slug || v.get('password') !== password) return setError('Username or password is incorrect.')
+    const name = String(v.get('username')).trim().toLowerCase()
+    const member = staff.some(s => s.role === role && s.username === name && s.password === v.get('password'))
+    if (!member && (name !== slug || v.get('password') !== password)) return setError('Username or password is incorrect.')
     localStorage.setItem(SESSION, role)
     setRole(role)
     go('/', { replace: true })
@@ -49,12 +52,12 @@ export default function AdminLogin() {
         <label className="mt-6 block text-sm font-semibold">Username<input name="username" defaultValue={slug} required autoComplete="username" className="input mt-1" /></label>
         <label htmlFor="password" className="mt-4 block text-sm font-semibold">Password</label>
         <div className="relative mt-1">
-          <input id="password" name="password" type={visible ? 'text' : 'password'} defaultValue={password} required autoComplete="current-password" className="input !pr-10" />
+          <input id="password" name="password" type={visible ? 'text' : 'password'} defaultValue={changed ? '' : password} required autoComplete="current-password" className="input !pr-10" />
           <button type="button" aria-label={visible ? 'Hide password' : 'Show password'} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-navy" onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
         </div>
         {error && <p role="alert" className="mt-3 text-sm text-red-600">{error}</p>}
         <button className="btn mt-5 w-full !py-3">Log in</button>
-        <p className="mt-4 text-center text-xs text-slate-500">Demo: <b>{slug}</b> / <b>{password}</b></p>
+        {!changed && <p className="mt-4 text-center text-xs text-slate-500">Demo: <b>{slug}</b> / <b>{password}</b></p>}
             <a href="/signin" className="mt-4 block text-center text-xs underline hover:text-brass">Back to sign in</a>
           </form>
         </motion.div>

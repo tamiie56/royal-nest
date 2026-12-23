@@ -70,6 +70,8 @@ function useStore() {
       if (x.checkOut <= day()) return 'Check-out date must be after today.'
       const busy = x.roomIds.find(id => data.rooms.find(r => r.id === id)?.status !== 'AVAILABLE' || conflict(id, day(), x.checkOut, '', x.reservationId))
       if (busy) return `Room ${num(busy)} is not free for these dates.`
+      const capacity = x.roomIds.reduce((sum, id) => { const c = data.categories.find(k => k.name === data.rooms.find(r => r.id === id)?.category); return sum + (c ? c.maxAdults + c.maxChildren : 99) }, 0)
+      if (1 + x.extras.filter(e => e.name).length > capacity) return `The selected rooms hold ${capacity} guests at most. Add another room.`
       const guestId = known?.id ?? uid(), groupId = x.roomIds.length > 1 ? uid() : undefined
       let left = x.advance
       const made = x.roomIds.map((roomId, i) => {
@@ -85,7 +87,7 @@ function useStore() {
         rooms: d.rooms.map(r => (x.roomIds.includes(r.id) ? { ...r, status: 'OCCUPIED' } : r)),
         guests: known ? d.guests : [...d.guests, { ...x.guest, id: guestId }],
         bookings: [...d.bookings, ...made.map(m => m.b)],
-        payments: [...d.payments, ...made.filter(m => m.paid > 0).map(m => ({ id: uid(), bookingId: m.b.id, amount: m.paid, method: x.method, date: day(), at: new Date().toISOString() }))],
+        payments: [...d.payments.map(p => (p.bookingId === x.reservationId ? { ...p, bookingId: made[0].b.id } : p)), ...made.filter(m => m.paid > 0).map(m => ({ id: uid(), bookingId: m.b.id, amount: m.paid, method: x.method, date: day(), at: new Date().toISOString() }))],
         reservations: d.reservations.filter(r => r.id !== x.reservationId),
       }))
       return ''
@@ -142,11 +144,41 @@ function useStore() {
       if (r.checkIn < day() || r.checkOut <= r.checkIn) return 'Check-in cannot be in the past, and check-out must be after it.'
       if (data.guests.some(g => g.blacklisted && g.phone === r.phone)) return 'This phone number belongs to a blacklisted guest.'
       if (conflict(r.roomId, r.checkIn, r.checkOut)) return 'Double booking: this room is already taken for some of these dates.'
-      commit(`Reserve room ${num(r.roomId)} for ${r.name}`, d => ({ reservations: [...d.reservations, { ...r, id: r.id ?? uid() }] }))
+      const id = r.id ?? uid()
+      commit(`Reserve room ${num(r.roomId)} for ${r.name}${r.advance ? `, advance ৳${r.advance}` : ''}`, d => ({
+        reservations: [...d.reservations, { ...r, id }],
+        payments: r.advance ? [...d.payments, { id: uid(), bookingId: id, amount: r.advance, method: r.method ?? 'Cash', date: day(), at: new Date().toISOString() }] : d.payments,
+      }))
       return ''
     },
     setResStatus(id: string, status: ResStatus, refund?: number, note?: string) {
-      commit(`Reservation ${status}${refund ? `, refund ৳${refund}` : ''}`, d => ({ reservations: d.reservations.map(r => (r.id === id ? { ...r, status, refund, note } : r)) }))
+      const paid = data.payments.find(p => p.bookingId === id)
+      commit(`Reservation ${status}: ${data.reservations.find(r => r.id === id)?.name}${refund ? `, refund ৳${refund}` : ''}`, d => ({
+        reservations: d.reservations.map(r => (r.id === id ? { ...r, status, refund: refund ?? r.refund, note: note ?? r.note } : r)),
+        // A refund is money going out, so it is stored as a negative payment
+        payments: refund && paid ? [...d.payments, { id: uid(), bookingId: id, amount: -refund, method: paid.method, date: day(), at: new Date().toISOString() }] : d.payments,
+      }))
+    },
+    updateReservation(r: Reservation) {
+      const old = data.reservations.find(x => x.id === r.id)
+      if ((r.checkIn !== old?.checkIn && r.checkIn < day()) || r.checkOut <= r.checkIn) return 'Check-in cannot be moved to the past, and check-out must be after it.'
+      if (conflict(r.roomId, r.checkIn, r.checkOut, '', r.id)) return 'Double booking: this room is already taken for some of these dates.'
+      commit(`Edited reservation: ${r.name}, room ${num(r.roomId)}`, d => ({ reservations: d.reservations.map(x => (x.id === r.id ? r : x)) }))
+      return ''
+    },
+    removeEntry(kind: 'folio' | 'payments', id: string) {
+      const x = data[kind].find(e => e.id === id)
+      if (x) commit(`Removed ${kind === 'folio' ? 'charge' : 'payment'} ৳${x.amount}`, d => (kind === 'folio' ? { folio: d.folio.filter(e => e.id !== id) } : { payments: d.payments.filter(e => e.id !== id) }))
+    },
+    deleteFloor(f: Floor) {
+      if (data.rooms.some(r => r.floor === f.id)) return `${f.name} still has rooms. Move or delete them first.`
+      commit(`Deleted ${f.name}`, d => ({ floors: d.floors.filter(x => x.id !== f.id) }))
+      return ''
+    },
+    deleteCategory(c: Category) {
+      if (data.rooms.some(r => r.category === c.name)) return `${c.name} is still used by rooms. Change those rooms first.`
+      commit(`Deleted category ${c.name}`, d => ({ categories: d.categories.filter(x => x.id !== c.id) }))
+      return ''
     },
     addCharge(bookingId: string, description: string, amount: number) {
       commit(`Charge ৳${amount}: ${description}`, d => ({ folio: [...d.folio, { id: uid(), bookingId, description, amount, date: day() }] }))

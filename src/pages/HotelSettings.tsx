@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
+import StaffLogins from '../components/StaffLogins'
 import { useHotel } from '../context/HotelContext'
 
 export default function HotelSettings() {
@@ -30,7 +31,7 @@ export default function HotelSettings() {
       <div className="grid gap-3 sm:grid-cols-2">{children}</div>
     </section>
   )
-  return (
+  return (<div className="space-y-3">
     <form className="space-y-3" onSubmit={e => { e.preventDefault(); h.commit('Updated hotel settings', () => ({ settings: form })); setMessage('Settings saved.') }}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="font-brand text-3xl text-navy">Hotel settings</h1>
@@ -67,5 +68,6 @@ export default function HotelSettings() {
         </div>
       </div>
     </form>
-  )
+    {h.role === 'Owner' && <StaffLogins />}
+  </div>)
 }

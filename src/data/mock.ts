@@ -40,5 +40,7 @@ export function seed(): HotelData {
     lostFound: [{ id: 'l1', roomId: '104', item: 'Phone charger', foundOn: day(), returned: false }],
     shifts: [{ id: 's1', staff: 'Sabbir', role: 'Receptionist', start: `${day()}T08:00`, openingCash: 5000 }],
     audit: [],
+    staff: [],
+    passwords: {},
   }
 }
