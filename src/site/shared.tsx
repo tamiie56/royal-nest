@@ -59,14 +59,7 @@ export default function Shell({ children, hero }: { children: ReactNode; hero?: 
           <div><p className={heading}>Contact</p><p>{settings.address || 'Address coming soon'}</p><p>{settings.phone}</p></div>
           <div><p className={heading}>Your stay</p><a href="/book" className="block py-1 hover:text-gold">Book a room</a><a href="/signin" className="block py-1 hover:text-gold">Sign in</a></div>
         </motion.div>
-        <div className="mx-auto mt-10 flex max-w-6xl flex-col items-center gap-4 border-t border-white/10 pt-6 text-center text-sm text-slate-300 lg:flex-row lg:justify-between">
-          <p className="flex flex-wrap justify-center gap-3">
-            {['Privacy Policy', 'Terms & Condition', 'Refund Policy'].map((label, i) => (
-              <span key={label} className="flex gap-3">{i > 0 && <span aria-hidden>/</span>}{label}</span>))}
-          </p>
-          <p>© {new Date().getFullYear()} {settings.name}</p>
-          <p>System Design &amp; Developed By : <a href="https://regantoitsolution.com/" target="_blank" rel="noreferrer" className="font-extrabold text-white underline underline-offset-4 hover:text-gold">Reganto IT Solution</a></p>
-        </div>
+        <div className="mx-auto mt-10 flex max-w-6xl justify-between border-t border-white/10 pt-5 text-xs"><span>© {new Date().getFullYear()} {settings.name}</span><a href="/admin" className="hover:text-gold">Staff Portal</a></div>
       </footer>
     </div>
   )
