@@ -18,7 +18,7 @@ export default function AdminLogin() {
   const found = roles.find(([r]) => r.toLowerCase() === slug)
   if (!found) return <div className="min-h-screen bg-navy"><RoleModal onClose={() => location.assign('/')} /></div>
   const [role, Icon, about] = found
-  const password = `${slug}123`
+  const password = `RoyalNest-${slug}-7Qx42`
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
