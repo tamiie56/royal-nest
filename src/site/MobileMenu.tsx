@@ -1,7 +1,19 @@
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
-import { BedDouble, ConciergeBell, Crown, House, Images, MapPin, Phone, X } from 'lucide-react'
+import {
+  BedDouble,
+  CalendarCheck,
+  ConciergeBell,
+  Crown,
+  House,
+  Images,
+  LogIn,
+  LogOut,
+  MapPin,
+  Menu,
+  Phone,
+} from 'lucide-react'
 import { useHotel } from '../context/HotelContext'
 
 const links = [
@@ -25,6 +37,18 @@ export default function MobileMenu({
 }) {
   const { settings } = useHotel()
 
+  // The last section that has reached the top of the screen is the one being read
+  const current = open
+    ? links.reduce(
+        (found, [label]) =>
+          (document.getElementById(label.toLowerCase())?.getBoundingClientRect().top ?? Infinity) <
+          120
+            ? label
+            : found,
+        location.pathname === '/' ? 'Home' : '',
+      )
+    : ''
+
   // While open: Escape closes it and the page behind stays still
   useEffect(() => {
     if (!open) return
@@ -37,15 +61,16 @@ export default function MobileMenu({
     }
   }, [open, onClose])
 
-  // Portal: the blurred header would otherwise trap a fixed element inside itself
+  // Same look as the admin panel drawer. Portal: the blurred header would otherwise trap it
+  const item = 'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 hover:bg-[#f4f4f4]'
   return createPortal(
     <MotionConfig reducedMotion="user">
       <AnimatePresence>
         {open && (
-          <div className="site fixed inset-0 z-50 font-body lg:hidden">
+          <div className="fixed inset-0 z-50 font-['Inter',system-ui,sans-serif] text-[0.8125rem] font-medium text-[#4a4a4a] lg:hidden">
             <motion.div
               aria-hidden
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+              className="absolute inset-0 bg-black/40"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
@@ -58,74 +83,67 @@ export default function MobileMenu({
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
-              transition={{ type: 'tween', duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="relative flex h-full w-[85%] max-w-xs flex-col overflow-y-auto rounded-r-3xl border-r border-gold/30 bg-midnight p-5 text-white shadow-2xl"
+              transition={{ type: 'tween', duration: 0.2 }}
+              className="relative flex h-full w-60 flex-col border-r border-[#d4d4d4] bg-white"
             >
-              <button
-                type="button"
-                autoFocus
-                aria-label="Close menu"
-                className="absolute right-4 top-4 rounded-full border border-white/15 p-2 text-slate-300 hover:border-gold hover:text-gold"
-                onClick={onClose}
-              >
-                <X size={18} />
-              </button>
-
-              {/* An arched doorway holds the hotel name */}
-              <div className="mx-auto mt-8 flex w-44 shrink-0 flex-col items-center rounded-t-full border border-b-0 border-gold/50 bg-gradient-to-b from-gold/15 to-transparent px-3 pb-3 pt-9">
-                {settings.logo ? (
-                  <img src={settings.logo} alt="" className="h-9" />
-                ) : (
-                  <Crown size={32} strokeWidth={1.25} className="text-gold" />
-                )}
-                <p className="mt-2 text-center font-display text-2xl text-gold">{settings.name}</p>
+              <div className="flex h-14 shrink-0 items-center gap-1 border-b border-[#d4d4d4] px-2">
+                <button
+                  type="button"
+                  autoFocus
+                  aria-label="Close menu"
+                  className="rounded-lg p-1.5 text-[#303030] hover:bg-[#f1f1f1]"
+                  onClick={onClose}
+                >
+                  <Menu size={22} />
+                </button>
+                <a href="/" className="flex min-w-0 items-center gap-2.5 px-2 text-[#303030]">
+                  {settings.logo ? (
+                    <img src={settings.logo} alt="" className="h-6 w-6 shrink-0 object-contain" />
+                  ) : (
+                    <Crown size={20} className="shrink-0 text-brass" />
+                  )}
+                  <span className="truncate text-sm font-semibold">{settings.name}</span>
+                </a>
               </div>
 
-              <nav className="border-t border-gold/50" onClick={onClose}>
-                {links.map(([label, Icon]) => (
-                  <a
-                    key={label}
-                    href={`/#${label.toLowerCase()}`}
-                    className="flex items-center gap-4 border-b border-white/10 px-2 py-3.5 font-display text-xl active:bg-white/5"
-                  >
-                    <Icon size={19} strokeWidth={1.5} className="text-gold" />
-                    {label}
-                  </a>
-                ))}
-              </nav>
+              <div className="flex flex-1 flex-col overflow-y-auto p-3" onClick={onClose}>
+                <nav className="space-y-0.5">
+                  {links.map(([label, Icon]) => (
+                    <a
+                      key={label}
+                      href={`/#${label.toLowerCase()}`}
+                      aria-current={label === current ? 'location' : undefined}
+                      className={`${item} ${label === current ? 'bg-[#ebebeb] font-semibold text-[#1a1a1a]' : ''}`}
+                    >
+                      <Icon size={17} className="shrink-0" />
+                      {label}
+                    </a>
+                  ))}
+                </nav>
 
-              <div className="mt-auto space-y-3 pt-6 text-sm">
-                {settings.phone && (
-                  <a
-                    href={`tel:${settings.phone}`}
-                    className="flex items-center justify-center gap-2 text-slate-300"
-                  >
-                    <Phone size={15} className="text-gold" />
-                    {settings.phone}
+                <div className="mt-auto space-y-0.5 pt-6">
+                  <a href="/book" className={item}>
+                    <CalendarCheck size={17} className="shrink-0" />
+                    Book a room
                   </a>
-                )}
-                <a
-                  href="/book"
-                  className="block rounded-full bg-gold py-3 text-center font-extrabold text-midnight"
-                >
-                  Book a room
-                </a>
-                {user ? (
-                  <button
-                    type="button"
-                    className="w-full rounded-full border border-white/30 py-3"
-                    onClick={onSignOut}
-                  >
-                    Sign out
-                  </button>
-                ) : (
-                  <a
-                    href="/signin"
-                    className="block rounded-full border border-white/30 py-3 text-center"
-                  >
-                    Sign in
-                  </a>
-                )}
+                  {settings.phone && (
+                    <a href={`tel:${settings.phone}`} className={item}>
+                      <Phone size={17} className="shrink-0" />
+                      {settings.phone}
+                    </a>
+                  )}
+                  {user ? (
+                    <button type="button" className={item} onClick={onSignOut}>
+                      <LogOut size={17} className="shrink-0" />
+                      Sign out
+                    </button>
+                  ) : (
+                    <a href="/signin" className={item}>
+                      <LogIn size={17} className="shrink-0" />
+                      Sign in
+                    </a>
+                  )}
+                </div>
               </div>
             </motion.aside>
           </div>
