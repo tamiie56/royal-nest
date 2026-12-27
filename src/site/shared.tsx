@@ -65,7 +65,10 @@ export function Navbar({ hero }: { hero?: boolean }) {
           >
             <Menu />
           </button>
-          <a href="/" className="flex items-center gap-2 font-display text-2xl text-gold">
+          <a
+            href="/"
+            className="flex items-center gap-2 whitespace-nowrap font-display text-xl text-gold sm:text-2xl"
+          >
             {settings.logo ? <img src={settings.logo} alt="" className="h-7" /> : <Crown />}
             {settings.name}
           </a>
@@ -98,7 +101,7 @@ export function Navbar({ hero }: { hero?: boolean }) {
           )}
           <a
             href="/book"
-            className="rounded-full bg-gold px-5 py-2 font-extrabold text-midnight transition hover:shadow-[0_0_24px_rgba(200,162,74,.6)]"
+            className="whitespace-nowrap rounded-full bg-gold px-4 py-2 font-extrabold text-midnight sm:px-5 transition hover:shadow-[0_0_24px_rgba(200,162,74,.6)]"
           >
             Book Now
           </a>
