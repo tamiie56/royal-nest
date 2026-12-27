@@ -158,10 +158,10 @@ function RoomCard({
   const { settings } = useHotel()
   const scale = useTransform(p, [i / n, 1], [1, 1 - (n - i - 1) * 0.045])
   return (
-    <div className="sticky mb-24" style={{ top: 90 + i * 22 }}>
+    <div className="sticky mb-8 md:mb-24" style={{ top: 90 + i * 22 }}>
       <motion.article
         style={{ scale }}
-        className="group grid h-[72vh] min-h-[30rem] origin-top grid-rows-2 overflow-hidden rounded-[2rem] border border-white/10 bg-[#141C30] shadow-[0_-20px_60px_rgba(0,0,0,.5)] md:grid-cols-[7fr_5fr] md:grid-rows-1"
+        className="group grid h-[68vh] min-h-[28rem] md:h-[72vh] md:min-h-[30rem] origin-top grid-rows-2 overflow-hidden rounded-[2rem] border border-white/10 bg-[#141C30] shadow-[0_-20px_60px_rgba(0,0,0,.5)] md:grid-cols-[7fr_5fr] md:grid-rows-1"
       >
         <div className="overflow-hidden">
           <img
@@ -365,7 +365,7 @@ export default function Website() {
             </div>
           </section>
 
-          <section id="amenities" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-24">
+          <section id="amenities" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 md:py-24">
             <Title>Comforts</Title>
             <ul className="mt-10 border-t border-white/10">
               {amenities.map(([Icon, label], i) => (
@@ -393,7 +393,7 @@ export default function Website() {
           <Film onPick={setPhoto} />
           <Experiences />
 
-          <section className="overflow-hidden py-24">
+          <section className="overflow-hidden py-14 md:py-24">
             <div className="px-4 md:px-12">
               <Title>Guest voices</Title>
             </div>
@@ -427,7 +427,7 @@ export default function Website() {
         </div>
         <CtaBanner />
 
-        <section id="contact" className="scroll-mt-20 bg-midnight px-4 py-24 text-white">
+        <section id="contact" className="scroll-mt-20 bg-midnight px-4 py-14 md:py-24 text-white">
           <div className="mx-auto max-w-6xl">
             <Title>Come find us</Title>
             <div className="mt-10 grid gap-5 md:grid-cols-3">
