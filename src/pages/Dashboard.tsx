@@ -27,38 +27,90 @@ export default function Dashboard() {
     ['Occupancy', `${Math.round((count('OCCUPIED') / (rooms.length || 1)) * 100)}%`],
   ]
   if (role === 'Owner' || role === 'Manager')
-    metrics.push(["Today's collection", `৳${payments.filter(p => p.date === day()).reduce((s, p) => s + p.amount, 0).toLocaleString('en-IN')}`])
-  const statuses = [...new Set<RoomStatus>(['AVAILABLE', 'OCCUPIED', 'DIRTY', 'MAINTENANCE', ...rooms.map(r => r.status)])]
-  const guestIn = (roomId: string) => guests.find(g => g.id === bookings.find(b => b.roomId === roomId && b.status === 'ACTIVE')?.guestId)?.name
+    metrics.push([
+      "Today's collection",
+      `৳${payments
+        .filter(p => p.date === day())
+        .reduce((s, p) => s + p.amount, 0)
+        .toLocaleString('en-IN')}`,
+    ])
+  const statuses = [
+    ...new Set<RoomStatus>([
+      'AVAILABLE',
+      'OCCUPIED',
+      'DIRTY',
+      'MAINTENANCE',
+      ...rooms.map(r => r.status),
+    ]),
+  ]
+  const guestIn = (roomId: string) =>
+    guests.find(
+      g => g.id === bookings.find(b => b.roomId === roomId && b.status === 'ACTIVE')?.guestId,
+    )?.name
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-brand">Dashboard</h1>
-          <p className="text-[#616161]">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <p className="text-[#616161]">
+            {new Date().toLocaleDateString('en-GB', {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+            })}
+          </p>
         </div>
-        {role !== 'Housekeeping' && <div className="flex gap-2">
-          <Link to="/bookings" className="rounded-lg bg-[#e3e3e3] px-3 py-1.5 text-xs font-semibold hover:bg-[#d4d4d4]">Reservations</Link>
-          <Link to="/front-desk/check-in" className="btn">New check-in</Link>
-        </div>}
+        {role !== 'Housekeeping' && (
+          <div className="flex gap-2">
+            <Link
+              to="/bookings"
+              className="rounded-lg bg-[#e3e3e3] px-3 py-1.5 text-xs font-semibold hover:bg-[#d4d4d4]"
+            >
+              Reservations
+            </Link>
+            <Link to="/front-desk/check-in" className="btn">
+              New check-in
+            </Link>
+          </div>
+        )}
       </div>
 
-      <div className={`${card} grid grid-cols-2 gap-1 p-2 sm:grid-cols-3 ${metrics.length > 4 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}>
+      <div
+        className={`${card} grid grid-cols-2 gap-1 p-2 sm:grid-cols-3 ${metrics.length > 4 ? 'lg:grid-cols-5' : 'lg:grid-cols-4'}`}
+      >
         {metrics.map(([label, value]) => (
           <div key={label} className="rounded-lg px-3 py-2 hover:bg-[#f7f7f7]">
-            <p className="text-xs font-semibold text-[#616161] underline decoration-dotted decoration-[#c9c9c9] underline-offset-4">{label}</p>
+            <p className="text-xs font-semibold text-[#616161] underline decoration-dotted decoration-[#c9c9c9] underline-offset-4">
+              {label}
+            </p>
             <p className="mt-2 text-xl font-bold">{value}</p>
-          </div>))}
+          </div>
+        ))}
       </div>
 
       <div className={`${card} p-4`}>
-        <div className="flex justify-between"><h2 className="font-brand">Room status</h2><span className="text-[#616161]">{rooms.length} rooms</span></div>
+        <div className="flex justify-between">
+          <h2 className="font-brand">Room status</h2>
+          <span className="text-[#616161]">{rooms.length} rooms</span>
+        </div>
         <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-[#ebebeb]">
-          {statuses.map(s => <span key={s} className={(look[s] ?? fallback)[0]} style={{ width: `${(count(s) / (rooms.length || 1)) * 100}%` }} />)}
+          {statuses.map(s => (
+            <span
+              key={s}
+              className={(look[s] ?? fallback)[0]}
+              style={{ width: `${(count(s) / (rooms.length || 1)) * 100}%` }}
+            />
+          ))}
         </div>
         <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
-          {statuses.map(s => <li key={s} className="flex items-center gap-2"><i className={`h-2 w-2 rounded-full ${(look[s] ?? fallback)[0]}`} />{title(s)}<b>{count(s)}</b></li>)}
+          {statuses.map(s => (
+            <li key={s} className="flex items-center gap-2">
+              <i className={`h-2 w-2 rounded-full ${(look[s] ?? fallback)[0]}`} />
+              {title(s)}
+              <b>{count(s)}</b>
+            </li>
+          ))}
         </ul>
       </div>
 
@@ -66,17 +118,31 @@ export default function Dashboard() {
         <section key={floor} className={`${card} p-4`}>
           <h2 className="mb-3 font-brand">{name}</h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {rooms.filter(r => r.floor === floor).map(r => (
-              <button key={r.id} onClick={() => setSelected(r.id)} className="rounded-xl border border-[#e3e3e3] p-3 text-left transition hover:border-[#8a8a8a] hover:shadow-md">
-                <span className="flex flex-wrap items-center justify-between gap-1">
-                  <span className="text-lg font-bold">{r.number}</span>
-                  <span className={`rounded-lg px-2 py-0.5 text-[0.6875rem] font-medium ${(look[r.status] ?? fallback)[1]}`}>{title(r.status)}</span>
-                </span>
-                <span className="mt-1 block text-xs text-[#616161]">{r.category}</span>
-                <span className="mt-2 block truncate border-t border-[#ebebeb] pt-2 text-xs font-medium">{guestIn(r.id) ?? 'No guest'}</span>
-              </button>))}
+            {rooms
+              .filter(r => r.floor === floor)
+              .map(r => (
+                <button
+                  key={r.id}
+                  onClick={() => setSelected(r.id)}
+                  className="rounded-xl border border-[#e3e3e3] p-3 text-left transition hover:border-[#8a8a8a] hover:shadow-md"
+                >
+                  <span className="flex flex-wrap items-center justify-between gap-1">
+                    <span className="text-lg font-bold">{r.number}</span>
+                    <span
+                      className={`rounded-lg px-2 py-0.5 text-[0.6875rem] font-medium ${(look[r.status] ?? fallback)[1]}`}
+                    >
+                      {title(r.status)}
+                    </span>
+                  </span>
+                  <span className="mt-1 block text-xs text-[#616161]">{r.category}</span>
+                  <span className="mt-2 block truncate border-t border-[#ebebeb] pt-2 text-xs font-medium">
+                    {guestIn(r.id) ?? 'No guest'}
+                  </span>
+                </button>
+              ))}
           </div>
-        </section>))}
+        </section>
+      ))}
       {selected && <RoomModal key={selected} roomId={selected} onClose={() => setSelected(null)} />}
     </div>
   )

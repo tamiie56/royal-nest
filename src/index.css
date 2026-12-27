@@ -1,41 +1,120 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+}
 /* Public website theme, kept apart from the admin panel */
-.site .font-brand { font-family: 'Playfair Display', serif; }
-.site .btn { background: #0B1120; border-radius: 9999px; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.site .font-brand {
+  font-family: 'Playfair Display', serif;
+}
+.site .btn {
+  background: #0b1120;
+  border-radius: 9999px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
 @layer components {
-  .input { @apply w-full rounded-md border border-slate-300 px-3 py-2 text-sm; }
-  .btn { @apply rounded-md bg-navy px-4 py-2 text-sm font-semibold text-white disabled:opacity-40; }
+  .input {
+    @apply w-full rounded-md border border-slate-300 px-3 py-2 text-sm;
+  }
+  .btn {
+    @apply rounded-md bg-navy px-4 py-2 text-sm font-semibold text-white disabled:opacity-40;
+  }
 }
 
 /* Admin panel: one clean dashboard style for every page */
-.admin { font-family: Inter, system-ui, sans-serif; font-size: 0.8125rem; }
-.admin h1.font-brand { font-family: inherit; font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; color: #303030; }
-.admin h2.font-brand, .admin h3.font-brand { font-family: inherit; font-size: 0.875rem; font-weight: 600; color: #303030; }
-.admin main .bg-white.rounded-lg, .admin main .bg-white.rounded-md { border-radius: 12px; border: 1px solid #e3e3e3; box-shadow: 0 1px 2px rgba(26,26,26,.07); }
-.admin main .bg-white.border-brass { border-color: #e3e3e3; }
-.admin .btn { background: #303030; border-radius: 8px; padding: 6px 12px; font-size: 0.75rem; box-shadow: inset 0 -2px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.15); }
-.admin .btn:hover:enabled { filter: brightness(1.2); }
-.admin .input { border-radius: 8px; border-color: #c9c9c9; background-color: #fdfdfd; font-size: 0.8125rem; }
-.admin .input:focus { outline: 2px solid #005bd3; outline-offset: 1px; }
-.admin thead { background: #f7f7f7; font-size: 0.75rem; color: #616161; }
-.admin tbody tr { border-color: #ebebeb; }
-.admin tbody tr:hover { background: #fafafa; }
-.admin main button.underline:not(.text-red-600) { color: #005bd3; text-decoration: none; font-weight: 500; }
-@media print { .admin { font-size: inherit; } }
+.admin {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.8125rem;
+}
+.admin h1.font-brand {
+  font-family: inherit;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 700;
+  color: #303030;
+}
+.admin h2.font-brand,
+.admin h3.font-brand {
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #303030;
+}
+.admin main .bg-white.rounded-lg,
+.admin main .bg-white.rounded-md {
+  border-radius: 12px;
+  border: 1px solid #e3e3e3;
+  box-shadow: 0 1px 2px rgba(26, 26, 26, 0.07);
+}
+.admin main .bg-white.border-brass {
+  border-color: #e3e3e3;
+}
+.admin .btn {
+  background: #303030;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  box-shadow:
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+.admin .btn:hover:enabled {
+  filter: brightness(1.2);
+}
+.admin .input {
+  border-radius: 8px;
+  border-color: #c9c9c9;
+  background-color: #fdfdfd;
+  font-size: 0.8125rem;
+}
+.admin .input:focus {
+  outline: 2px solid #005bd3;
+  outline-offset: 1px;
+}
+.admin thead {
+  background: #f7f7f7;
+  font-size: 0.75rem;
+  color: #616161;
+}
+.admin tbody tr {
+  border-color: #ebebeb;
+}
+.admin tbody tr:hover {
+  background: #fafafa;
+}
+.admin main button.underline:not(.text-red-600) {
+  color: #005bd3;
+  text-decoration: none;
+  font-weight: 500;
+}
+@media print {
+  .admin {
+    font-size: inherit;
+  }
+}
 /* Grow the whole admin panel on wide screens. All its sizes are in rem. */
-@media screen { html:has(.admin) { font-size: clamp(16px, 1vw, 20px); } }
+@media screen {
+  html:has(.admin) {
+    font-size: clamp(16px, 1vw, 20px);
+  }
+}
 
 /* Dropdown arrow with breathing room, everywhere in the project */
 select:not([multiple]):not([size]) {
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right .75rem center;
+  background-position: right 0.75rem center;
   background-size: 1rem;
   padding-right: 2.5rem !important;
 }
-@media print { select:not([multiple]):not([size]) { background-image: none; } }
+@media print {
+  select:not([multiple]):not([size]) {
+    background-image: none;
+  }
+}
