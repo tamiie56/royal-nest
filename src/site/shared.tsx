@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { motion } from 'framer-motion'
-import { Crown, Menu, X } from 'lucide-react'
+import { Crown, Menu } from 'lucide-react'
 import { getUser, signOut } from './auth'
+import MobileMenu from './MobileMenu'
 import { useHotel } from '../context/HotelContext'
 
 // Placeholder photos: replace with the hotel's own pictures
@@ -39,6 +40,7 @@ export function Navbar({ hero }: { hero?: boolean }) {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const user = getUser()
+  const close = useCallback(() => setOpen(false), [])
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
     onScroll()
@@ -46,17 +48,28 @@ export function Navbar({ hero }: { hero?: boolean }) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
   const links = ['Home', 'Rooms', 'Amenities', 'Gallery', 'Contact']
-  const solid = !hero || scrolled || open
+  const solid = !hero || scrolled
 
   return (
     <header
       className={`${hero ? 'fixed' : 'sticky'} inset-x-0 top-0 z-40 text-white transition-all duration-500 ${solid ? 'bg-midnight/80 shadow-lg backdrop-blur-xl' : ''}`}
     >
       <nav className="mx-auto grid max-w-7xl grid-cols-[1fr_auto] items-center gap-4 px-4 py-4 lg:grid-cols-[1fr_auto_1fr]">
-        <a href="/" className="flex items-center gap-2 font-display text-2xl text-gold">
-          {settings.logo ? <img src={settings.logo} alt="" className="h-7" /> : <Crown />}
-          {settings.name}
-        </a>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            aria-label="Open menu"
+            aria-expanded={open}
+            className="rounded-lg p-1 lg:hidden"
+            onClick={() => setOpen(true)}
+          >
+            <Menu />
+          </button>
+          <a href="/" className="flex items-center gap-2 font-display text-2xl text-gold">
+            {settings.logo ? <img src={settings.logo} alt="" className="h-7" /> : <Crown />}
+            {settings.name}
+          </a>
+        </div>
         <div className="hidden gap-8 text-sm lg:flex">
           {links.map(x => (
             <a key={x} href={`/#${x.toLowerCase()}`} className="transition-colors hover:text-gold">
@@ -89,38 +102,17 @@ export function Navbar({ hero }: { hero?: boolean }) {
           >
             Book Now
           </a>
-          <button
-            aria-label="Menu"
-            aria-expanded={open}
-            className="lg:hidden"
-            onClick={() => setOpen(!open)}
-          >
-            {open ? <X /> : <Menu />}
-          </button>
         </div>
       </nav>
-      {open && (
-        <div className="flex flex-col gap-4 px-4 pb-5 lg:hidden" onClick={() => setOpen(false)}>
-          {links.map(x => (
-            <a key={x} href={`/#${x.toLowerCase()}`}>
-              {x}
-            </a>
-          ))}
-          {user ? (
-            <button
-              className="text-left"
-              onClick={() => {
-                signOut()
-                location.assign('/')
-              }}
-            >
-              Sign out
-            </button>
-          ) : (
-            <a href="/signin">Sign In</a>
-          )}
-        </div>
-      )}
+      <MobileMenu
+        open={open}
+        onClose={close}
+        user={user?.name}
+        onSignOut={() => {
+          signOut()
+          location.assign('/')
+        }}
+      />
     </header>
   )
 }

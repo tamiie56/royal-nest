@@ -71,7 +71,7 @@ export default function Layout() {
   const page = nav
     .filter(n => pathname === n.to || pathname.startsWith(`${n.to}/`))
     .sort((a, b) => b.to.length - a.to.length)[0]
-  // The brand button opens the drawer on phones and hides or shows the sidebar on wider screens
+  // The menu button opens the drawer on phones and hides or shows the sidebar on wider screens
   const toggle = () =>
     window.matchMedia('(min-width: 768px)').matches ? setHidden(!hidden) : setOpen(!open)
   return (
@@ -81,12 +81,20 @@ export default function Layout() {
           className={`flex min-w-0 items-center border-b md:shrink-0 border-[#d4d4d4] px-2 ${hidden ? '' : 'md:w-60 md:border-b-0 md:border-r'}`}
         >
           <button
+            type="button"
             aria-label="Toggle sidebar"
             title="Show or hide sidebar"
-            className="flex min-w-0 items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-[#f1f1f1]"
+            className="shrink-0 rounded-lg p-1.5 hover:bg-[#f1f1f1]"
             onClick={toggle}
           >
-            <Menu size={22} className="shrink-0 md:hidden" />
+            <Menu size={22} />
+          </button>
+          {/* A full page load, because the website lives outside the /admin router */}
+          <a
+            href="/"
+            title="Go to website"
+            className="flex min-w-0 items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-[#f1f1f1]"
+          >
             <span className="shrink-0">
               {settings.logo ? (
                 <img src={settings.logo} alt="" className="h-6 w-6 shrink-0 object-contain" />
@@ -95,7 +103,7 @@ export default function Layout() {
               )}
             </span>
             <span className="truncate text-sm font-semibold">{settings.name}</span>
-          </button>
+          </a>
         </div>
         <div className="flex min-w-0 flex-1 items-center gap-3 border-b border-[#d4d4d4] px-4">
           <nav
