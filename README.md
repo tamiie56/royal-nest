@@ -14,6 +14,7 @@ npm run dev       # start the dev server
 npm run build     # type check and production build
 npm run preview   # preview the build
 npm run format    # format the code with Prettier
+npm run format:check   # check formatting only
 ```
 
 ## Features
@@ -21,6 +22,12 @@ npm run format    # format the code with Prettier
 **Website** (`/`): hotel pages, room search and online booking (`/book`), demo advance payment, invoice PDF, sign up and sign in.
 
 **Admin panel** (`/admin`): dashboard, check-in and check-out, reservations, calendar, billing and printing, guest register, rooms, guests, housekeeping, maintenance, expenses, shifts, reports with audit log, hotel settings and staff logins.
+
+**Mobile**: the website menu opens as a popup. In the admin panel, the menu button opens the sidebar, search opens as a popup, list actions are large buttons and a tap on a calendar booking shows the full details. The hotel name in the admin header goes to the website.
+
+## Demo data
+
+The address, phone (`01700-000000`) and email are made up. Change them in **Settings** (`/admin/settings`) before sharing the site, because the call and WhatsApp buttons use that phone number. The guest reviews on the website are samples.
 
 ## Demo logins
 
@@ -50,6 +57,6 @@ src/
     hotel/          stays, reservations, billing, rooms, guests
   pages/            admin pages
   components/       admin components
-  site/             public website
+  site/             public website (MobileMenu.tsx is the mobile popup)
   data/             demo data
 ```
