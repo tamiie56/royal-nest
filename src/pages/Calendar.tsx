@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router-dom'
+import Modal from '../components/Modal'
 import ReservationModal, { nextDay } from '../components/ReservationModal'
 import { holds, useHotel } from '../context/HotelContext'
 import { day } from '../data/mock'
@@ -11,12 +12,14 @@ const colors = {
   Confirmed: 'bg-blue-600 text-white',
   Tentative: 'border border-dashed border-amber-300 bg-amber-700 text-white',
 }
-const cols = { gridTemplateColumns: `repeat(${DAYS}, minmax(3rem, 1fr))` }
+const cols = { gridTemplateColumns: `repeat(${DAYS}, minmax(4.5rem, 1fr))` }
 
 export default function Calendar() {
   const h = useHotel()
   const [offset, setOffset] = useState(0)
   const [pick, setPick] = useState<{ roomId: string; date: string } | null>(null)
+  // The bar tapped by the user, shown with its full name
+  const [info, setInfo] = useState('')
   if (h.role === 'Housekeeping') return <Navigate to="/" replace />
   const dates = Array.from({ length: DAYS }, (_, i) => day(offset + i))
   const bars = [
@@ -61,7 +64,7 @@ export default function Calendar() {
         ))}
       </div>
       <div className="overflow-x-auto rounded-lg bg-white">
-        <div className="min-w-[46rem] text-xs">
+        <div className="min-w-[67rem] text-xs">
           <div className="flex border-b">
             <div className="sticky left-0 z-10 flex w-16 shrink-0 items-center justify-center border-r bg-white font-semibold">
               Room
@@ -113,17 +116,19 @@ export default function Calendar() {
                           b => b.roomId === r.id && b.to > dates[0] && b.from <= dates[DAYS - 1],
                         )
                         .map(b => (
-                          <div
+                          <button
+                            type="button"
+                            onClick={() => setInfo(b.id)}
                             key={b.id}
                             title={`${b.name}: ${b.from} to ${b.to} (${b.kind})`}
                             style={{
                               gridRow: 1,
                               gridColumn: `${Math.max(0, diff(b.from, dates[0])) + 1} / ${Math.min(DAYS, diff(b.to, dates[0])) + 1}`,
                             }}
-                            className={`z-[5] mx-1 h-7 self-center truncate rounded-md px-2 leading-7 ${b.kind === 'Tentative' ? '!leading-[1.625rem]' : ''} ${colors[b.kind]}`}
+                            className={`z-[5] mx-1 h-7 self-center truncate rounded-md px-2 text-left leading-7 ${b.kind === 'Tentative' ? '!leading-[1.625rem]' : ''} ${colors[b.kind]}`}
                           >
                             {b.name}
-                          </div>
+                          </button>
                         ))}
                     </div>
                   </div>
@@ -132,6 +137,16 @@ export default function Calendar() {
           ))}
         </div>
       </div>
+      {bars
+        .filter(b => b.id === info)
+        .map(b => (
+          <Modal key={b.id} title={b.name ?? 'Guest'} onClose={() => setInfo('')}>
+            <p>Room {h.rooms.find(r => r.id === b.roomId)?.number}</p>
+            <p>
+              {b.from} to {b.to} ({b.kind})
+            </p>
+          </Modal>
+        ))}
       {pick && <ReservationModal {...pick} onClose={() => setPick(null)} />}
     </div>
   )

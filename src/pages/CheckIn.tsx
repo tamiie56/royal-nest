@@ -89,17 +89,17 @@ export default function CheckIn() {
 
       <fieldset>
         <legend className="text-sm">Rooms (select more than one for a group)</legend>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           {h.rooms
             .filter(r => r.status === 'AVAILABLE')
             .map(r => (
               <label
                 key={r.id}
-                className={`cursor-pointer rounded-md border px-3 py-2 text-sm ${picked.includes(r.id) ? 'border-[#303030] bg-[#303030] text-white' : 'bg-white'}`}
+                className={`flex cursor-pointer items-center rounded-md border px-3 py-2 text-sm ${picked.includes(r.id) ? 'border-[#303030] bg-[#303030] text-white' : 'bg-white'}`}
               >
                 <input
                   type="checkbox"
-                  className="mr-2"
+                  className="mr-2 shrink-0"
                   checked={picked.includes(r.id)}
                   onChange={() =>
                     setPicked(p => (p.includes(r.id) ? p.filter(x => x !== r.id) : [...p, r.id]))
@@ -238,7 +238,7 @@ export default function CheckIn() {
         </label>
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
-      <button className="btn" disabled={banned}>
+      <button className="btn w-full !py-3 sm:w-auto sm:!py-2" disabled={banned}>
         Check in
       </button>
     </form>

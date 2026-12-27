@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { Bell, Search } from 'lucide-react'
 import { useHotel } from '../context/HotelContext'
@@ -17,6 +18,9 @@ export default function TopTools({ pages }: { pages: { to: string; label: string
   const h = useHotel()
   const [query, setQuery] = useState('')
   const [bell, setBell] = useState(false)
+  // Phones show only a search icon until it is tapped
+  const [search, setSearch] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const desk = h.role !== 'Housekeeping'
 
@@ -27,6 +31,7 @@ export default function TopTools({ pages }: { pages: { to: string; label: string
         return
       setQuery('')
       setBell(false)
+      setSearch(false)
     }
     document.addEventListener('mousedown', close)
     document.addEventListener('keydown', close)
@@ -63,12 +68,30 @@ export default function TopTools({ pages }: { pages: { to: string; label: string
 
   return (
     <div ref={box} className="flex min-w-0 flex-1 items-center justify-end gap-2">
-      <div className="relative mx-auto w-full max-w-md">
+      <button
+        type="button"
+        aria-label="Open search"
+        className="rounded-lg border border-[#d4d4d4] p-1.5 hover:bg-[#f1f1f1] md:hidden"
+        onClick={() => {
+          // Render first, so the phone keyboard opens on the same tap
+          flushSync(() => {
+            setSearch(true)
+            setBell(false)
+          })
+          input.current?.focus()
+        }}
+      >
+        <Search size={18} />
+      </button>
+      <div
+        className={`relative mx-auto w-full max-w-md max-md:absolute max-md:inset-x-2 max-md:top-2.5 max-md:z-40 max-md:w-auto ${search ? '' : 'max-md:hidden'}`}
+      >
         <Search
           size={16}
           className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#616161]"
         />
         <input
+          ref={input}
           type="search"
           aria-label="Search"
           placeholder="Search rooms, guests, pages"
@@ -80,7 +103,15 @@ export default function TopTools({ pages }: { pages: { to: string; label: string
         {q && (
           <div className={`${panel} inset-x-0`}>
             {hits.map((x, i) => (
-              <Link key={i} to={x.to} className={row} onClick={() => setQuery('')}>
+              <Link
+                key={i}
+                to={x.to}
+                className={row}
+                onClick={() => {
+                  setQuery('')
+                  setSearch(false)
+                }}
+              >
                 <b>{x.label}</b>
                 <span className="text-[#616161]">{x.hint}</span>
               </Link>

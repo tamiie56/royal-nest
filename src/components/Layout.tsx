@@ -15,6 +15,7 @@ import {
   Receipt,
   DoorOpen,
   LayoutDashboard,
+  Menu,
   ExternalLink,
   RotateCcw,
   ChevronsUpDown,
@@ -85,11 +86,14 @@ export default function Layout() {
             className="flex min-w-0 items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-[#f1f1f1]"
             onClick={toggle}
           >
-            {settings.logo ? (
-              <img src={settings.logo} alt="" className="h-6 w-6 shrink-0 object-contain" />
-            ) : (
-              <Crown size={20} className="shrink-0 text-brass" />
-            )}
+            <Menu size={22} className="shrink-0 md:hidden" />
+            <span className="hidden shrink-0 md:block">
+              {settings.logo ? (
+                <img src={settings.logo} alt="" className="h-6 w-6 shrink-0 object-contain" />
+              ) : (
+                <Crown size={20} className="shrink-0 text-brass" />
+              )}
+            </span>
             <span className="hidden truncate text-sm font-semibold md:block">{settings.name}</span>
           </button>
         </div>

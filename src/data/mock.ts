@@ -66,14 +66,14 @@ export function seed(): HotelData {
     settings: {
       name: 'Royal Nest',
       logo: '',
-      address: '',
-      phone: '',
+      address: 'Road 11, Banani, Dhaka 1213',
+      phone: '01700-000000',
       checkInTime: '12:00',
       checkOutTime: '11:00',
       vat: 15,
       footer:
         'A valid NID or passport is required. Guests are responsible for damage to hotel property.',
-      email: '',
+      email: 'info@royalnest.example',
       bin: '',
       bkash: '',
       nagad: '',
