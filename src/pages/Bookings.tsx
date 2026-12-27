@@ -55,7 +55,7 @@ export default function Bookings() {
         return (
           <div
             key={r.id}
-            className="flex flex-wrap items-center gap-3 rounded-lg bg-white p-3 text-sm"
+            className="actions flex flex-wrap items-center gap-3 rounded-lg bg-white p-3 text-sm"
           >
             <div className="mr-auto">
               <p className="font-semibold">

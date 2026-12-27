@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { Bell, Search } from 'lucide-react'
+import { Bell, Search, X } from 'lucide-react'
 import { useHotel } from '../context/HotelContext'
 import { day } from '../data/mock'
 
@@ -83,25 +83,53 @@ export default function TopTools({ pages }: { pages: { to: string; label: string
       >
         <Search size={18} />
       </button>
+      {search && (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-30 bg-black/40 md:hidden"
+          onClick={() => {
+            setSearch(false)
+            setQuery('')
+          }}
+        />
+      )}
       <div
-        className={`relative mx-auto w-full max-w-md max-md:absolute max-md:inset-x-2 max-md:top-2.5 max-md:z-40 max-md:w-auto ${search ? '' : 'max-md:hidden'}`}
+        className={`relative mx-auto w-full max-w-md max-md:fixed max-md:inset-x-3 max-md:top-16 max-md:z-40 max-md:w-auto max-md:rounded-2xl max-md:bg-white max-md:p-3 max-md:shadow-2xl ${search ? '' : 'max-md:hidden'}`}
       >
-        <Search
-          size={16}
-          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#616161]"
-        />
-        <input
-          ref={input}
-          type="search"
-          aria-label="Search"
-          placeholder="Search rooms, guests, pages"
-          value={query}
-          onFocus={() => setBell(false)}
-          onChange={e => setQuery(e.target.value)}
-          className="w-full rounded-lg border border-[#c9c9c9] bg-[#f7f7f7] py-1.5 pl-9 pr-3 outline-none focus:border-[#303030] focus:bg-white"
-        />
+        <div className="mb-2 flex items-center justify-between md:hidden">
+          <p className="font-semibold">Search</p>
+          <button
+            type="button"
+            aria-label="Close search"
+            className="rounded-lg p-1.5 hover:bg-[#f1f1f1]"
+            onClick={() => {
+              setSearch(false)
+              setQuery('')
+            }}
+          >
+            <X size={18} />
+          </button>
+        </div>
+        <div className="relative">
+          <Search
+            size={16}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#616161]"
+          />
+          <input
+            ref={input}
+            type="search"
+            aria-label="Search"
+            placeholder="Search rooms, guests, pages"
+            value={query}
+            onFocus={() => setBell(false)}
+            onChange={e => setQuery(e.target.value)}
+            className="w-full rounded-lg border border-[#c9c9c9] bg-[#f7f7f7] py-1.5 pl-9 pr-3 outline-none max-md:py-2.5 max-md:text-base focus:border-[#303030] focus:bg-white"
+          />
+        </div>
         {q && (
-          <div className={`${panel} inset-x-0`}>
+          <div
+            className={`${panel} inset-x-0 max-md:static max-md:max-h-[50vh] max-md:shadow-none`}
+          >
             {hits.map((x, i) => (
               <Link
                 key={i}

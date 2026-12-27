@@ -94,7 +94,7 @@ export default function Guests() {
         {list.map(g => (
           <li
             key={g.id}
-            className={`flex flex-wrap items-center gap-3 rounded-lg bg-white p-3 text-sm ${g.blacklisted ? 'border-l-4 border-red-600' : ''}`}
+            className={`actions flex flex-wrap items-center gap-3 rounded-lg bg-white p-3 text-sm ${g.blacklisted ? 'border-l-4 border-red-600' : ''}`}
           >
             {g.photo ? (
               <img src={g.photo} alt="" className="h-10 w-10 rounded-full object-cover" />

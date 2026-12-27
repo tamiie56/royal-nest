@@ -118,3 +118,16 @@ select:not([multiple]):not([size]) {
     background-image: none;
   }
 }
+
+/* Phones: text links in list cards become buttons that are easy to tap */
+@media screen and (max-width: 767px) {
+  .admin .actions button {
+    min-height: 2.75rem;
+  }
+  .admin .actions button:not(.btn) {
+    padding: 0 0.875rem;
+    border: 1px solid #d4d4d4;
+    border-radius: 8px;
+    text-decoration: none;
+  }
+}

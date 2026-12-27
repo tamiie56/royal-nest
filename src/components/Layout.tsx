@@ -78,7 +78,7 @@ export default function Layout() {
     <div className="admin min-h-screen bg-white text-[#303030] print:bg-white">
       <header className="print:hidden sticky top-0 z-30 flex h-14 bg-white text-[0.8125rem] text-[#303030]">
         <div
-          className={`flex shrink-0 items-center border-b border-[#d4d4d4] px-2 ${hidden ? '' : 'md:w-60 md:border-b-0 md:border-r'}`}
+          className={`flex min-w-0 items-center border-b md:shrink-0 border-[#d4d4d4] px-2 ${hidden ? '' : 'md:w-60 md:border-b-0 md:border-r'}`}
         >
           <button
             aria-label="Toggle sidebar"
@@ -87,14 +87,14 @@ export default function Layout() {
             onClick={toggle}
           >
             <Menu size={22} className="shrink-0 md:hidden" />
-            <span className="hidden shrink-0 md:block">
+            <span className="shrink-0">
               {settings.logo ? (
                 <img src={settings.logo} alt="" className="h-6 w-6 shrink-0 object-contain" />
               ) : (
                 <Crown size={20} className="shrink-0 text-brass" />
               )}
             </span>
-            <span className="hidden truncate text-sm font-semibold md:block">{settings.name}</span>
+            <span className="truncate text-sm font-semibold">{settings.name}</span>
           </button>
         </div>
         <div className="flex min-w-0 flex-1 items-center gap-3 border-b border-[#d4d4d4] px-4">
